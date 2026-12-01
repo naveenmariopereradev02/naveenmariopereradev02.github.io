@@ -791,6 +791,16 @@ async function main() {
       : null;
 
   if (rawHeatmap) {
+    const prevHeatmapMap = {};
+    if (Array.isArray(prevStats.heatmap)) {
+      for (const week of prevStats.heatmap) {
+        for (const d of week || []) {
+          if (d && d.date && Number(d.count) > 0) {
+            prevHeatmapMap[d.date] = Math.max(prevHeatmapMap[d.date] || 0, Number(d.count));
+          }
+        }
+      }
+    }
     const repoPushDates = {};
     for (const p of allProjects) {
       for (const dt of [p.pushedAt, p.createdAt]) {
@@ -802,13 +812,13 @@ async function main() {
     githubStats.heatmap = rawHeatmap.map((week) =>
       (week || []).map((d) => ({
         date: d.date,
-        count: Math.max(Number(d.count) || 0, repoPushDates[d.date] || 0)
+        count: Math.max(Number(d.count) || 0, repoPushDates[d.date] || 0, prevHeatmapMap[d.date] || 0)
       }))
     );
   }
 
-  const output = {
-    generatedAt: new Date().toISOString(),
+  const { generatedAt: _prevGeneratedAt, ...prevComparable } = existingData || {};
+  const nextComparable = {
     username,
     totalRepos: allProjects.length,
     ongoingCount,
@@ -816,6 +826,16 @@ async function main() {
     githubStats,
     languagesSummary,
     projects: allProjects
+  };
+
+  if (JSON.stringify(prevComparable) === JSON.stringify(nextComparable)) {
+    console.log('No project or stat changes detected; keeping existing projects.json.');
+    return;
+  }
+
+  const output = {
+    generatedAt: new Date().toISOString(),
+    ...nextComparable
   };
 
   fs.writeFileSync(PROJECTS_PATH, JSON.stringify(output, null, 2) + '\n', 'utf8');

@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.PORTFOLIO_PAT || secrets.GITHUB_TOKEN }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -41,7 +43,7 @@ jobs:
           if git diff --staged --quiet; then
             echo "No changes to projects.json"
           else
-            git commit -m "chore: auto-update projects.json from GitHub repos [skip ci]"
+            git commit -m "chore: auto-update projects.json from GitHub repos"
             git push
           fi
 

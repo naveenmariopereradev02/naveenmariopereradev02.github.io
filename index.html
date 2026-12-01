@@ -4682,6 +4682,23 @@
       }
     }
 
+    async function loadLatestProjectsData(username) {
+      const ghUser = username || 'naveenmariopereradev02';
+      const ts = Date.now();
+      const localUrl = `./projects.json?t=${ts}`;
+      const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(ghUser)}/${encodeURIComponent(ghUser)}.github.io/main/projects.json?t=${ts}`;
+      const [localData, rawData] = await Promise.all([
+        loadJsonWithFallback(localUrl, null),
+        loadJsonWithFallback(rawUrl, null)
+      ]);
+      if (localData && rawData) {
+        const localTs = new Date(localData.generatedAt || 0).getTime() || 0;
+        const rawTs = new Date(rawData.generatedAt || 0).getTime() || 0;
+        return rawTs > localTs ? rawData : localData;
+      }
+      return rawData || localData || FALLBACK_PROJECTS;
+    }
+
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -5573,7 +5590,7 @@
             text.textContent = 'Syncing...';
             try {
               const [freshProjects, freshOverrides] = await Promise.all([
-                fetch(`./projects.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+                loadLatestProjectsData(currentProfile && currentProfile.githubUsername),
                 fetch(`./overrides.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
               ]);
               if (freshProjects && Array.isArray(freshProjects.projects)) {
@@ -6885,7 +6902,7 @@
       initVisitorCounter();
 
       currentProfile = await loadJsonWithFallback('./profile.json', FALLBACK_PROFILE);
-      currentProjectsData = await loadJsonWithFallback('./projects.json', FALLBACK_PROJECTS);
+      currentProjectsData = await loadLatestProjectsData(currentProfile && currentProfile.githubUsername);
       const liveOverrides = await loadJsonWithFallback('./overrides.json', { repos: {} });
       if (liveOverrides && liveOverrides.repos && currentProjectsData && Array.isArray(currentProjectsData.projects)) {
         const ovMap = {};
