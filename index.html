@@ -4682,21 +4682,38 @@
       }
     }
 
-    async function loadLatestProjectsData(username) {
+    async function loadLatestProjectsData(username, forceFresh = false) {
       const ghUser = username || 'naveenmariopereradev02';
       const ts = Date.now();
       const localUrl = `./projects.json?t=${ts}`;
       const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(ghUser)}/${encodeURIComponent(ghUser)}.github.io/main/projects.json?t=${ts}`;
-      const [localData, rawData] = await Promise.all([
+
+      const fetchers = [
         loadJsonWithFallback(localUrl, null),
         loadJsonWithFallback(rawUrl, null)
-      ]);
-      if (localData && rawData) {
-        const localTs = new Date(localData.generatedAt || 0).getTime() || 0;
-        const rawTs = new Date(rawData.generatedAt || 0).getTime() || 0;
-        return rawTs > localTs ? rawData : localData;
+      ];
+
+      if (forceFresh) {
+        const apiContentsUrl = `https://api.github.com/repos/${encodeURIComponent(ghUser)}/${encodeURIComponent(ghUser)}.github.io/contents/projects.json?ref=main`;
+        fetchers.push(
+          fetch(apiContentsUrl, {
+            cache: 'no-store',
+            headers: { Accept: 'application/vnd.github.raw' }
+          })
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null)
+        );
       }
-      return rawData || localData || FALLBACK_PROJECTS;
+
+      const candidates = (await Promise.all(fetchers)).filter((d) => d && Array.isArray(d.projects));
+      if (candidates.length === 0) return FALLBACK_PROJECTS;
+
+      candidates.sort((a, b) => {
+        const ta = new Date(a.generatedAt || 0).getTime() || 0;
+        const tb = new Date(b.generatedAt || 0).getTime() || 0;
+        return tb - ta;
+      });
+      return candidates[0];
     }
 
     function escapeHtml(str) {
@@ -5590,7 +5607,7 @@
             text.textContent = 'Syncing...';
             try {
               const [freshProjects, freshOverrides] = await Promise.all([
-                loadLatestProjectsData(currentProfile && currentProfile.githubUsername),
+                loadLatestProjectsData(currentProfile && currentProfile.githubUsername, true),
                 fetch(`./overrides.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
               ]);
               if (freshProjects && Array.isArray(freshProjects.projects)) {

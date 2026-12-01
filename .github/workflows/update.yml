@@ -2,17 +2,24 @@ name: Auto-Update Portfolio Projects & Languages
 
 on:
   schedule:
-    # Runs automatically every 30 minutes to sync private & public repo commits
-    - cron: '*/30 * * * *'
+    # Off-peak minutes (:13 and :47) avoid GitHub Actions :00/:30 cron queue drops
+    - cron: '13 * * * *'
+    - cron: '47 * * * *'
   push:
     branches:
       - main
     paths-ignore:
       - 'projects.json'
   workflow_dispatch:
+  repository_dispatch:
+    types: [sync-portfolio]
 
 permissions:
   contents: write
+
+concurrency:
+  group: portfolio-auto-update
+  cancel-in-progress: false
 
 jobs:
   update-projects:
@@ -44,6 +51,7 @@ jobs:
             echo "No changes to projects.json"
           else
             git commit -m "chore: auto-update projects.json from GitHub repos"
+            git pull --rebase --autostash origin main || true
             git push
           fi
 
