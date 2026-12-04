@@ -1,6 +1,6 @@
 /* ==========================================================================
    SEASONAL FALLING SNOW EFFECT (Vanilla Canvas — No External Dependencies)
-   - Auto-enabled between 1 December and 5 January (unless overridden via toggle)
+   - Active automatically between 1 December and 30 January each year
    - Respects prefers-reduced-motion and pauses when tab is hidden
    - Retina/mobile DPR scaling, debounced resize, subtle desktop mouse push
    ========================================================================== */
@@ -13,8 +13,6 @@
    */
   const SNOW_CONFIG = {
     canvasId: 'snow-canvas',
-    toggleBtnId: 'snowToggleBtn',
-    storageKey: 'naveen-portfolio-snow',
 
     // Responsive flake counts
     count: {
@@ -74,12 +72,12 @@
       smoothing: 0.045,
     },
 
-    // Auto-enable window: 1 December – 5 January (inclusive)
+    // Active seasonal window: 1 December – 30 January (inclusive)
     season: {
       startMonth: 12,
       startDay: 1,
       endMonth: 1,
-      endDay: 5,
+      endDay: 30,
     },
 
     // Cap DPR at 2 to stay sharp on retina/mobile without excessive GPU fill cost
@@ -87,13 +85,32 @@
     resizeDebounceMs: 150,
   };
 
+  function isWithinSnowSeason(date = new Date()) {
+    const month = date.getMonth() + 1; // 1–12
+    const day = date.getDate();        // 1–31
+    const { startMonth, startDay, endMonth, endDay } = SNOW_CONFIG.season;
+    const current = month * 100 + day;
+    const start = startMonth * 100 + startDay;
+    const end = endMonth * 100 + endDay;
+
+    if (start <= end) {
+      return current >= start && current <= end;
+    }
+    return current >= start || current <= end;
+  }
+
   const canvas = document.getElementById(SNOW_CONFIG.canvasId);
   if (!canvas || !canvas.getContext) return;
+
+  // Outside 1 Dec – 30 Jan: stay hidden with zero animation/listener overhead
+  if (!isWithinSnowSeason()) {
+    canvas.classList.add('is-hidden');
+    return;
+  }
 
   const ctx = canvas.getContext('2d', { alpha: true });
   if (!ctx) return;
 
-  const toggleBtn = document.getElementById(SNOW_CONFIG.toggleBtnId);
   const reducedMotionQuery = window.matchMedia
     ? window.matchMedia('(prefers-reduced-motion: reduce)')
     : { matches: false };
@@ -112,7 +129,6 @@
   let sprites = [];
   let currentTheme = getThemeMode();
 
-  let enabled = false;
   let reducedMotion = Boolean(reducedMotionQuery.matches);
   let rafId = null;
   let lastTimestamp = 0;
@@ -122,41 +138,8 @@
   let currentMousePush = 0;
 
   /* ------------------------------------------------------------------------
-     Helpers: Season, Storage, Theme, Random
+     Helpers: Theme, Random, Colors
      ------------------------------------------------------------------------ */
-  function isWithinSnowSeason(date = new Date()) {
-    const month = date.getMonth() + 1; // 1–12
-    const day = date.getDate();        // 1–31
-    const { startMonth, startDay, endMonth, endDay } = SNOW_CONFIG.season;
-    const current = month * 100 + day;
-    const start = startMonth * 100 + startDay;
-    const end = endMonth * 100 + endDay;
-
-    if (start <= end) {
-      return current >= start && current <= end;
-    }
-    return current >= start || current <= end;
-  }
-
-  function readStoredPreference() {
-    try {
-      const value = window.localStorage.getItem(SNOW_CONFIG.storageKey);
-      if (value === 'on') return true;
-      if (value === 'off') return false;
-    } catch (_) {
-      // Ignore storage errors (private browsing / disabled storage)
-    }
-    return null;
-  }
-
-  function writeStoredPreference(isOn) {
-    try {
-      window.localStorage.setItem(SNOW_CONFIG.storageKey, isOn ? 'on' : 'off');
-    } catch (_) {
-      // Ignore storage errors
-    }
-  }
-
   function getThemeMode() {
     return document.documentElement.getAttribute('data-theme') === 'light'
       ? 'light'
@@ -294,7 +277,7 @@
      Animation Loop
      ------------------------------------------------------------------------ */
   function step(timestamp) {
-    if (!enabled || reducedMotion || document.hidden) {
+    if (reducedMotion || document.hidden) {
       rafId = null;
       return;
     }
@@ -358,7 +341,7 @@
   }
 
   function startAnimation() {
-    if (reducedMotion || !enabled || document.hidden) return;
+    if (reducedMotion || document.hidden) return;
     canvas.classList.remove('is-hidden');
     if (flakes.length === 0) {
       resizeCanvas();
@@ -382,53 +365,8 @@
   }
 
   /* ------------------------------------------------------------------------
-     UI Sync & Controls
-     ------------------------------------------------------------------------ */
-  function updateToggleUI() {
-    if (!toggleBtn) return;
-
-    const isActive = enabled && !reducedMotion;
-    toggleBtn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-    toggleBtn.classList.toggle('is-active', isActive);
-
-    if (reducedMotion) {
-      toggleBtn.disabled = true;
-      toggleBtn.setAttribute('aria-disabled', 'true');
-      toggleBtn.title = 'Snow effect disabled (prefers-reduced-motion is enabled)';
-    } else {
-      toggleBtn.disabled = false;
-      toggleBtn.removeAttribute('aria-disabled');
-      toggleBtn.title = isActive
-        ? 'Snow Effect: On — Click to turn off'
-        : 'Snow Effect: Off — Click to turn on';
-    }
-  }
-
-  function setSnowEnabled(nextState, persist) {
-    enabled = Boolean(nextState);
-    if (persist) {
-      writeStoredPreference(enabled);
-    }
-
-    updateToggleUI();
-
-    if (enabled && !reducedMotion) {
-      startAnimation();
-    } else {
-      stopAnimation(true);
-    }
-  }
-
-  /* ------------------------------------------------------------------------
      Event Listeners
      ------------------------------------------------------------------------ */
-  if (toggleBtn) {
-    toggleBtn.addEventListener('click', () => {
-      if (reducedMotion) return;
-      setSnowEnabled(!enabled, true);
-    });
-  }
-
   window.addEventListener(
     'resize',
     () => {
@@ -443,7 +381,7 @@
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       stopAnimation(false);
-    } else if (enabled && !reducedMotion) {
+    } else if (!reducedMotion) {
       startAnimation();
     }
   });
@@ -471,10 +409,9 @@
   // Listen for live OS prefers-reduced-motion changes
   const handleReducedMotionChange = (event) => {
     reducedMotion = Boolean(event.matches);
-    updateToggleUI();
     if (reducedMotion) {
       stopAnimation(true);
-    } else if (enabled) {
+    } else {
       startAnimation();
     }
   };
@@ -506,8 +443,9 @@
   buildSprites(currentTheme);
   resizeCanvas();
 
-  const stored = readStoredPreference();
-  const initialEnabled = stored !== null ? stored : isWithinSnowSeason();
-
-  setSnowEnabled(initialEnabled, false);
+  if (reducedMotion) {
+    stopAnimation(true);
+  } else {
+    startAnimation();
+  }
 })();
