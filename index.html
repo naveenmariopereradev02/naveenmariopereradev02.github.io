@@ -4713,22 +4713,17 @@
       const localUrl = `./projects.json?t=${ts}`;
       const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(ghUser)}/${encodeURIComponent(ghUser)}.github.io/main/projects.json?t=${ts}`;
 
+      const apiContentsUrl = `https://api.github.com/repos/${encodeURIComponent(ghUser)}/${encodeURIComponent(ghUser)}.github.io/contents/projects.json?ref=main`;
       const fetchers = [
         loadJsonWithFallback(localUrl, null),
-        loadJsonWithFallback(rawUrl, null)
+        loadJsonWithFallback(rawUrl, null),
+        fetch(apiContentsUrl, {
+          cache: 'no-store',
+          headers: { Accept: 'application/vnd.github.raw' }
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null)
       ];
-
-      if (forceFresh) {
-        const apiContentsUrl = `https://api.github.com/repos/${encodeURIComponent(ghUser)}/${encodeURIComponent(ghUser)}.github.io/contents/projects.json?ref=main`;
-        fetchers.push(
-          fetch(apiContentsUrl, {
-            cache: 'no-store',
-            headers: { Accept: 'application/vnd.github.raw' }
-          })
-            .then((r) => (r.ok ? r.json() : null))
-            .catch(() => null)
-        );
-      }
 
       const candidates = (await Promise.all(fetchers)).filter((d) => d && Array.isArray(d.projects));
       if (candidates.length === 0) return FALLBACK_PROJECTS;

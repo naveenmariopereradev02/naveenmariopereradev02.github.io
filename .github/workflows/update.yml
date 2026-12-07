@@ -2,9 +2,11 @@ name: Auto-Update Portfolio Projects & Languages
 
 on:
   schedule:
-    # Off-peak minutes (:13 and :47) avoid GitHub Actions :00/:30 cron queue drops
-    - cron: '13 * * * *'
-    - cron: '47 * * * *'
+    # Four off-peak minutes per hour improve recovery when GitHub Actions throttles free-tier cron runs
+    - cron: '7 * * * *'
+    - cron: '23 * * * *'
+    - cron: '38 * * * *'
+    - cron: '52 * * * *'
   push:
     branches:
       - main

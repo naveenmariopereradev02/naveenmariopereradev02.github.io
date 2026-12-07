@@ -175,6 +175,29 @@ function cleanMarkdownInline(text) {
     .trim();
 }
 
+async function fetchWithRetry(url, options, maxAttempts = 3) {
+  let lastErr = null;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      const res = await fetch(url, options);
+      if (res.status === 429 || (res.status >= 500 && res.status <= 599)) {
+        if (attempt < maxAttempts) {
+          await new Promise((r) => setTimeout(r, 400 * attempt));
+          continue;
+        }
+      }
+      return res;
+    } catch (err) {
+      lastErr = err;
+      if (attempt < maxAttempts) {
+        await new Promise((r) => setTimeout(r, 400 * attempt));
+        continue;
+      }
+    }
+  }
+  throw lastErr || new Error(`Failed to fetch ${url}`);
+}
+
 async function githubFetch(url, token, accept = 'application/vnd.github+json') {
   const headers = {
     Accept: accept,
@@ -184,7 +207,7 @@ async function githubFetch(url, token, accept = 'application/vnd.github+json') {
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
-  const res = await fetch(url, { headers });
+  const res = await fetchWithRetry(url, { headers });
   if (res.status === 404) return null;
   if (!res.ok) {
     throw new Error(`GitHub API ${res.status} on ${url}: ${await res.text()}`);
@@ -204,7 +227,7 @@ async function githubFetchWithHeaders(url, token, accept = 'application/vnd.gith
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
-  const res = await fetch(url, { headers });
+  const res = await fetchWithRetry(url, { headers });
   if (res.status === 404) return { data: null, headers: res.headers };
   if (!res.ok) {
     throw new Error(`GitHub API ${res.status} on ${url}: ${await res.text()}`);
@@ -323,6 +346,7 @@ async function resolveActiveBranchAndHead(repoOwner, repoName, defaultBranch, pr
   if (preferredBranch) candidates.add(preferredBranch);
 
   let pushEventBranch = '';
+  let pushEventTime = 0;
   try {
     const events = await githubFetch(
       `https://api.github.com/repos/${encodeURIComponent(repoOwner)}/${encodeURIComponent(repoName)}/events?per_page=30`,
@@ -332,6 +356,7 @@ async function resolveActiveBranchAndHead(repoOwner, repoName, defaultBranch, pr
       const pushEv = events.find((ev) => ev && ev.type === 'PushEvent' && ev.payload && ev.payload.ref);
       if (pushEv) {
         pushEventBranch = String(pushEv.payload.ref).replace(/^refs\/heads\//, '').trim();
+        pushEventTime = pushEv.created_at ? new Date(pushEv.created_at).getTime() : 0;
         if (pushEventBranch) candidates.add(pushEventBranch);
       }
     }
@@ -382,19 +407,24 @@ async function resolveActiveBranchAndHead(repoOwner, repoName, defaultBranch, pr
           (commits[0].commit.author && commits[0].commit.author.date) ||
           '';
         const ts = dateStr ? new Date(dateStr).getTime() : 0;
+        // If a recent PushEvent targeted this branch, treat its event timestamp as a floor so rebased/fast-forward pushes still win
+        const effectiveTs =
+          pushEventBranch && branch === pushEventBranch && pushEventTime > ts ? pushEventTime : ts;
         const isPreferredTie =
-          ts === bestTime &&
+          effectiveTs === bestTime &&
           ((pushEventBranch && branch === pushEventBranch) ||
             (preferredBranch && branch === preferredBranch));
-        if (ts > bestTime || isPreferredTie) {
-          bestTime = ts;
+        if (effectiveTs > bestTime || isPreferredTie) {
+          bestTime = effectiveTs;
           activeBranch = branch;
           latestCommitMessage = msg;
           latestCommitDate = dateStr || null;
         }
       }
     } catch (e) {
-      // Branch might be deleted or restricted; skip silently
+      if (branch === preferredBranch || branch === baseDefault) {
+        console.warn(`  Warning: Failed to read commits for ${repoOwner}/${repoName}@${branch}: ${e.message}`);
+      }
     }
   }
 
@@ -410,6 +440,12 @@ async function main() {
   const profile = readJsonSafe(PROFILE_PATH, {});
   const overridesData = readJsonSafe(OVERRIDES_PATH, { repos: {} });
   const existingData = readJsonSafe(PROJECTS_PATH, { projects: [] });
+  const prevProjectsMap = {};
+  for (const prev of existingData.projects || []) {
+    if (prev && prev.id) {
+      prevProjectsMap[String(prev.id).toLowerCase()] = prev;
+    }
+  }
   const repoOverridesRaw = overridesData.repos || {};
   const repoOverrides = {};
   for (const [k, v] of Object.entries(repoOverridesRaw)) {
@@ -438,7 +474,7 @@ async function main() {
   try {
     // If a Personal Access Token (PAT) is supplied, query /user/repos to automatically discover both public & private repos
     const apiEndpoint = patToken
-      ? `https://api.github.com/user/repos?per_page=100&sort=pushed&affiliation=owner,collaborator`
+      ? `https://api.github.com/user/repos?per_page=100&sort=pushed&affiliation=owner,collaborator,organization_member`
       : `https://api.github.com/users/${encodeURIComponent(username)}/repos?per_page=100&sort=pushed`;
 
     rawRepos = (await githubFetch(apiEndpoint, token)) || [];
@@ -448,7 +484,9 @@ async function main() {
   }
 
   if (token) {
-    const existingNames = new Set(rawRepos.map((r) => String(r.name || '').toLowerCase()));
+    const existingFullNames = new Set(
+      rawRepos.map((r) => String(r.full_name || `${(r.owner && r.owner.login) || username}/${r.name || ''}`).toLowerCase())
+    );
     const seenUrls = new Set();
     for (const ov of Object.values(repoOverridesRaw)) {
       if (!ov || !ov.repoUrl || seenUrls.has(ov.repoUrl)) continue;
@@ -456,18 +494,25 @@ async function main() {
       const match = String(ov.repoUrl).match(/github\.com\/([^/]+)\/([^/.]+)(?:\.git)?$/i);
       if (match) {
         const [, owner, repoName] = match;
-        if (!existingNames.has(repoName.toLowerCase())) {
+        const targetFullName = `${owner}/${repoName}`.toLowerCase();
+        if (!existingFullNames.has(targetFullName)) {
           try {
             const extraRepo = await githubFetch(
               `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}`,
               token
             );
             if (extraRepo && extraRepo.name) {
+              // Remove any colliding fork/repo with the same name so override.repoUrl always takes precedence
+              rawRepos = rawRepos.filter(
+                (r) => String(r.name || '').toLowerCase() !== extraRepo.name.toLowerCase()
+              );
               rawRepos.push(extraRepo);
-              existingNames.add(extraRepo.name.toLowerCase());
+              existingFullNames.add(targetFullName);
+            } else {
+              console.warn(`  Warning: Override repo ${owner}/${repoName} returned 404 (check PAT repo scope/access).`);
             }
           } catch (e) {
-            // Ignore if token lacks access to this repo
+            console.warn(`  Warning: Failed to fetch override repo ${owner}/${repoName}: ${e.message}`);
           }
         }
       }
@@ -585,10 +630,22 @@ async function main() {
       languages = { [repo.language]: 10000 };
     }
 
-    // 3. Apply latest commit message & commit count from active branch (always prefer live GitHub commit over override fallback)
-    let latestCommitMessage = branchMeta.latestCommitMessage || override.latestCommitMessage || '';
+    // 3. Apply latest commit message & commit count from active branch (preserve previous values on transient API hiccups)
+    const prevProj = prevProjectsMap[String(repo.name || '').toLowerCase()] || {};
+    let latestCommitMessage =
+      branchMeta.latestCommitMessage ||
+      override.latestCommitMessage ||
+      prevProj.latestCommitMessage ||
+      '';
     let latestCommitDate = branchMeta.latestCommitDate || null;
-    const repoCommitCount = Math.max(Number(override.commitCount) || 0, Number(branchMeta.commitCount) || 0);
+    const repoCommitCount = Math.max(
+      Number(override.commitCount) || 0,
+      Number(branchMeta.commitCount) || 0,
+      branchMeta.commitCount > 0 ? 0 : (Number(prevProj.commitCount) || 0)
+    );
+    console.log(
+      `  -> ${repoOwner}/${repo.name}@${activeBranch} | pushed=${latestCommitDate || repo.pushed_at} | commits=${repoCommitCount} | msg="${latestCommitMessage.slice(0, 60)}"`
+    );
 
     // 4. Determine Ongoing vs Completed
     const latestPushMs = Math.max(
