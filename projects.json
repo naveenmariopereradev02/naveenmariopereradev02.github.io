@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-11T08:27:55.679Z",
+  "generatedAt": "2026-12-11T09:46:19.398Z",
   "username": "naveenmariopereradev02",
-  "totalRepos": 11,
-  "ongoingCount": 6,
+  "totalRepos": 12,
+  "ongoingCount": 7,
   "completedCount": 5,
   "githubStats": {
     "totalForks": "02",
     "totalStars": 21,
-    "totalRepoCommits": 1225,
-    "commits": "1225+",
+    "totalRepoCommits": 1232,
+    "commits": "1232+",
     "contributions": "1.4K+",
     "currentStreak": 50,
     "longestStreak": 107,
@@ -1146,7 +1146,7 @@
         },
         {
           "date": "2026-12-11",
-          "count": 8
+          "count": 12
         }
       ]
     ]
@@ -1155,57 +1155,57 @@
     {
       "name": "Dart",
       "bytes": 1909308,
-      "percentage": 42.2,
+      "percentage": 40.9,
       "repoCount": 3,
       "color": "#00B4AB"
     },
     {
       "name": "JavaScript",
-      "bytes": 1702847,
-      "percentage": 37.6,
-      "repoCount": 6,
+      "bytes": 1709015,
+      "percentage": 36.6,
+      "repoCount": 7,
       "color": "#f1e05a"
+    },
+    {
+      "name": "TypeScript",
+      "bytes": 334950,
+      "percentage": 7.2,
+      "repoCount": 3,
+      "color": "#3178c6"
     },
     {
       "name": "Jupyter Notebook",
       "bytes": 232298,
-      "percentage": 5.1,
+      "percentage": 5,
       "repoCount": 1,
       "color": "#DA5B0B"
     },
     {
       "name": "Python",
       "bytes": 212214,
-      "percentage": 4.7,
+      "percentage": 4.5,
       "repoCount": 4,
       "color": "#3572A5"
     },
     {
-      "name": "TypeScript",
-      "bytes": 209792,
-      "percentage": 4.6,
-      "repoCount": 2,
-      "color": "#3178c6"
-    },
-    {
       "name": "CSS",
-      "bytes": 82971,
-      "percentage": 1.8,
-      "repoCount": 5,
+      "bytes": 94563,
+      "percentage": 2,
+      "repoCount": 6,
       "color": "#563d7c"
     },
     {
       "name": "C++",
       "bytes": 53073,
-      "percentage": 1.2,
+      "percentage": 1.1,
       "repoCount": 2,
       "color": "#f34b7d"
     },
     {
       "name": "HTML",
-      "bytes": 46435,
-      "percentage": 1,
-      "repoCount": 7,
+      "bytes": 50460,
+      "percentage": 1.1,
+      "repoCount": 8,
       "color": "#e34c26"
     },
     {
@@ -1273,6 +1273,49 @@
     }
   ],
   "projects": [
+    {
+      "id": "blooming-wishes-template",
+      "name": "blooming-wishes-template",
+      "branch": "main",
+      "title": "Blooming Wishes Template",
+      "role": "Active Development",
+      "description": "An interactive, single-page animated birthday surprise & wishing template with a built-in Wish Creator Studio, 4 colour themes, shareable encoded links (?w=...), and one-click config.ts export — built with Vite + React + TypeScript + Tailwind CSS + Framer Motion + canvas-confe...",
+      "readmeExcerpt": "An interactive, single-page animated birthday surprise & wishing template with a built-in Wish Creator Studio, 4 colour themes, shareable encoded links (?w=...), and one-click config.ts export — built with Vite + React + TypeScript + Tailwind CSS + Framer Motion + canvas-confe...",
+      "highlights": [
+        "Rose Cream (warm cream & rose-red)",
+        "Sunset Peach (warm apricot & coral)",
+        "Lavender Dream (soft lilac & plum)",
+        "Sage & Gold (botanical mint & champagne gold)",
+        "Netlify (pre-configured in netlify.toml): Import your repo at app.netlify.com → Build command npm run build, Publish directory dist."
+      ],
+      "createdAt": "2026-12-11T09:26:41Z",
+      "pushedAt": "2026-12-11T09:30:28Z",
+      "latestCommitMessage": "docs(readme): point clone instructions to blooming-wishes-template repository",
+      "dateLabel": "Dec 2026 — Present",
+      "isOngoing": true,
+      "featured": false,
+      "isPrivate": false,
+      "privateMessage": "",
+      "htmlUrl": "https://github.com/naveenmariopereradev02/blooming-wishes-template",
+      "homepage": "",
+      "topics": [],
+      "techStack": [
+        "TypeScript",
+        "CSS",
+        "JavaScript",
+        "HTML"
+      ],
+      "stars": 0,
+      "forks": 0,
+      "commitCount": 7,
+      "primaryLanguage": "TypeScript",
+      "languages": {
+        "TypeScript": 125158,
+        "CSS": 11592,
+        "JavaScript": 6168,
+        "HTML": 4025
+      }
+    },
     {
       "id": "blooming-wishes",
       "name": "blooming-wishes",
