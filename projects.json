@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T21:32:07.892Z",
+  "generatedAt": "2026-12-12T11:33:46.932Z",
   "username": "naveenmariopereradev02",
   "totalRepos": 12,
   "ongoingCount": 7,
@@ -7,8 +7,8 @@
   "githubStats": {
     "totalForks": "02",
     "totalStars": 21,
-    "totalRepoCommits": 1232,
-    "commits": "1232+",
+    "totalRepoCommits": 1275,
+    "commits": "1275+",
     "contributions": "1.4K+",
     "currentStreak": 50,
     "longestStreak": 107,
@@ -1150,7 +1150,7 @@
         },
         {
           "date": "2026-12-12",
-          "count": 0
+          "count": 43
         }
       ]
     ]
@@ -1159,41 +1159,41 @@
     {
       "name": "Dart",
       "bytes": 1909308,
-      "percentage": 40.9,
+      "percentage": 39.6,
       "repoCount": 3,
       "color": "#00B4AB"
     },
     {
       "name": "JavaScript",
       "bytes": 1709015,
-      "percentage": 36.6,
+      "percentage": 35.4,
       "repoCount": 7,
       "color": "#f1e05a"
     },
     {
       "name": "TypeScript",
-      "bytes": 334950,
-      "percentage": 7.2,
+      "bytes": 483280,
+      "percentage": 10,
       "repoCount": 3,
       "color": "#3178c6"
     },
     {
       "name": "Jupyter Notebook",
       "bytes": 232298,
-      "percentage": 5,
+      "percentage": 4.8,
       "repoCount": 1,
       "color": "#DA5B0B"
     },
     {
       "name": "Python",
       "bytes": 212214,
-      "percentage": 4.5,
+      "percentage": 4.4,
       "repoCount": 4,
       "color": "#3572A5"
     },
     {
       "name": "CSS",
-      "bytes": 94563,
+      "bytes": 96964,
       "percentage": 2,
       "repoCount": 6,
       "color": "#563d7c"
@@ -1207,15 +1207,15 @@
     },
     {
       "name": "HTML",
-      "bytes": 50460,
-      "percentage": 1.1,
+      "bytes": 50590,
+      "percentage": 1,
       "repoCount": 8,
       "color": "#e34c26"
     },
     {
       "name": "CMake",
       "bytes": 40203,
-      "percentage": 0.9,
+      "percentage": 0.8,
       "repoCount": 2,
       "color": "hsl(329, 75%, 55%)"
     },
@@ -1293,8 +1293,8 @@
         "Netlify (pre-configured in netlify.toml): Import your repo at app.netlify.com → Build command npm run build, Publish directory dist."
       ],
       "createdAt": "2026-12-11T09:26:41Z",
-      "pushedAt": "2026-12-11T09:30:28Z",
-      "latestCommitMessage": "docs(readme): point clone instructions to blooming-wishes-template repository",
+      "pushedAt": "2026-12-12T07:48:51Z",
+      "latestCommitMessage": "feat(studio): add optional .mp3 uploader, mute controls, and skip-photos toggle",
       "dateLabel": "Dec 2026 — Present",
       "isOngoing": true,
       "featured": false,
@@ -1311,13 +1311,13 @@
       ],
       "stars": 0,
       "forks": 0,
-      "commitCount": 7,
+      "commitCount": 50,
       "primaryLanguage": "TypeScript",
       "languages": {
-        "TypeScript": 125158,
-        "CSS": 11592,
+        "TypeScript": 273488,
+        "CSS": 13993,
         "JavaScript": 6168,
-        "HTML": 4025
+        "HTML": 4155
       }
     },
     {
