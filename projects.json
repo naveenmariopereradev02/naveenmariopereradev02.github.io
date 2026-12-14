@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T18:33:41.666Z",
+  "generatedAt": "2026-12-14T08:20:23.898Z",
   "username": "naveenmariopereradev02",
   "totalRepos": 12,
   "ongoingCount": 7,
@@ -7,9 +7,9 @@
   "githubStats": {
     "totalForks": "02",
     "totalStars": 21,
-    "totalRepoCommits": 1304,
-    "commits": "1304+",
-    "contributions": "1.4K+",
+    "totalRepoCommits": 1312,
+    "commits": "1312+",
+    "contributions": "1.5K+",
     "currentStreak": 50,
     "longestStreak": 107,
     "heatmap": [
@@ -1130,7 +1130,7 @@
         },
         {
           "date": "2026-12-14",
-          "count": 0
+          "count": 8
         }
       ]
     ]
@@ -1145,14 +1145,14 @@
     },
     {
       "name": "JavaScript",
-      "bytes": 1720989,
+      "bytes": 1721976,
       "percentage": 35.3,
       "repoCount": 7,
       "color": "#f1e05a"
     },
     {
       "name": "TypeScript",
-      "bytes": 527710,
+      "bytes": 527947,
       "percentage": 10.8,
       "repoCount": 3,
       "color": "#3178c6"
@@ -1263,18 +1263,18 @@
       "branch": "main",
       "title": "Blooming Wishes Template",
       "role": "Active Development",
-      "description": "An interactive, single-page animated birthday surprise & wishing template with a built-in Wish Creator Studio, 4 colour themes, shareable encoded links (?w=...), and one-click config.ts export — built with Vite + React + TypeScript + Tailwind CSS + Framer Motion + canvas-confe...",
-      "readmeExcerpt": "An interactive, single-page animated birthday surprise & wishing template with a built-in Wish Creator Studio, 4 colour themes, shareable encoded links (?w=...), and one-click config.ts export — built with Vite + React + TypeScript + Tailwind CSS + Framer Motion + canvas-confe...",
+      "description": "An interactive, mobile-first animated greeting template with 6 occasion presets, 4 languages (English, සිංහල, தமிழ், हिन्दी), 4 colour themes, a live split-view Wish Creator Studio, 4 original looping music tracks, optional scheduled countdown unlocks, and shareable compressed...",
+      "readmeExcerpt": "An interactive, mobile-first animated greeting template with 6 occasion presets, 4 languages (English, සිංහල, தமிழ், हिन्दी), 4 colour themes, a live split-view Wish Creator Studio, 4 original looping music tracks, optional scheduled countdown unlocks, and shareable compressed...",
       "highlights": [
-        "Rose Cream (warm cream & rose-red)",
-        "Sunset Peach (warm apricot & coral)",
-        "Lavender Dream (soft lilac & plum)",
-        "Sage & Gold (botanical mint & champagne gold)",
-        "Netlify (pre-configured in netlify.toml): Import your repo at app.netlify.com → Build command npm run build, Publish directory dist."
+        "Live Demo: https://blooming-wishes-template.naveenmarioperera04.workers.dev",
+        "Open Wish Creator Studio Directly: https://blooming-wishes-template.naveenmarioperera04.workers.dev/?create=1",
+        "🎂 Birthday — Glossy strawberry cupcake target + 2-tier strawberry birthday cake with flickering candles",
+        "💐 Mother's Day — Glossy 3D rose heart target + self-drawing blooming Heart Tree",
+        "🎄 Christmas — Festive bauble target + light-green layered Christmas tree with 27 blinking bulbs & gifts"
       ],
       "createdAt": "2026-12-11T09:26:41Z",
-      "pushedAt": "2026-12-13T15:55:21Z",
-      "latestCommitMessage": "feat(studio): mount SchedulePicker and Preview anyway toggle in WishCreator",
+      "pushedAt": "2026-12-14T08:03:18Z",
+      "latestCommitMessage": "docs(readme): add live template links, new-user guide, and updated feature docs",
       "dateLabel": "Dec 2026 — Present",
       "isOngoing": true,
       "featured": false,
@@ -1291,11 +1291,11 @@
       ],
       "stars": 0,
       "forks": 0,
-      "commitCount": 79,
+      "commitCount": 87,
       "primaryLanguage": "TypeScript",
       "languages": {
-        "TypeScript": 317918,
-        "JavaScript": 18142,
+        "TypeScript": 318155,
+        "JavaScript": 19129,
         "CSS": 13993,
         "HTML": 4155
       }
