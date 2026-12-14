@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T08:20:23.898Z",
+  "generatedAt": "2026-12-14T13:51:37.912Z",
   "username": "naveenmariopereradev02",
   "totalRepos": 12,
   "ongoingCount": 7,
@@ -7,8 +7,8 @@
   "githubStats": {
     "totalForks": "02",
     "totalStars": 21,
-    "totalRepoCommits": 1312,
-    "commits": "1312+",
+    "totalRepoCommits": 1315,
+    "commits": "1315+",
     "contributions": "1.5K+",
     "currentStreak": 50,
     "longestStreak": 107,
@@ -1130,7 +1130,7 @@
         },
         {
           "date": "2026-12-14",
-          "count": 8
+          "count": 11
         }
       ]
     ]
@@ -1139,28 +1139,28 @@
     {
       "name": "Dart",
       "bytes": 1909308,
-      "percentage": 39.1,
+      "percentage": 39,
       "repoCount": 3,
       "color": "#00B4AB"
     },
     {
       "name": "JavaScript",
       "bytes": 1721976,
-      "percentage": 35.3,
+      "percentage": 35.2,
       "repoCount": 7,
       "color": "#f1e05a"
     },
     {
       "name": "TypeScript",
-      "bytes": 527947,
-      "percentage": 10.8,
+      "bytes": 545742,
+      "percentage": 11.1,
       "repoCount": 3,
       "color": "#3178c6"
     },
     {
       "name": "Jupyter Notebook",
       "bytes": 232298,
-      "percentage": 4.8,
+      "percentage": 4.7,
       "repoCount": 1,
       "color": "#DA5B0B"
     },
@@ -1273,8 +1273,8 @@
         "🎄 Christmas — Festive bauble target + light-green layered Christmas tree with 27 blinking bulbs & gifts"
       ],
       "createdAt": "2026-12-11T09:26:41Z",
-      "pushedAt": "2026-12-14T08:03:18Z",
-      "latestCommitMessage": "docs(readme): add live template links, new-user guide, and updated feature docs",
+      "pushedAt": "2026-12-14T13:03:29Z",
+      "latestCommitMessage": "fix(layout): make mobile live preview full-screen and clear top controls on desktop/mobile",
       "dateLabel": "Dec 2026 — Present",
       "isOngoing": true,
       "featured": false,
@@ -1291,10 +1291,10 @@
       ],
       "stars": 0,
       "forks": 0,
-      "commitCount": 87,
+      "commitCount": 90,
       "primaryLanguage": "TypeScript",
       "languages": {
-        "TypeScript": 318155,
+        "TypeScript": 335950,
         "JavaScript": 19129,
         "CSS": 13993,
         "HTML": 4155
