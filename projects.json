@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T13:51:37.912Z",
+  "generatedAt": "2026-12-14T15:49:32.976Z",
   "username": "naveenmariopereradev02",
   "totalRepos": 12,
   "ongoingCount": 7,
@@ -1146,14 +1146,14 @@
     {
       "name": "JavaScript",
       "bytes": 1721976,
-      "percentage": 35.2,
+      "percentage": 35.1,
       "repoCount": 7,
       "color": "#f1e05a"
     },
     {
       "name": "TypeScript",
-      "bytes": 545742,
-      "percentage": 11.1,
+      "bytes": 547124,
+      "percentage": 11.2,
       "repoCount": 3,
       "color": "#3178c6"
     },
@@ -1294,7 +1294,7 @@
       "commitCount": 90,
       "primaryLanguage": "TypeScript",
       "languages": {
-        "TypeScript": 335950,
+        "TypeScript": 337332,
         "JavaScript": 19129,
         "CSS": 13993,
         "HTML": 4155
