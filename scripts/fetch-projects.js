@@ -326,6 +326,32 @@ async function fetchUserContributionTelemetry(username, token) {
       }))
     );
 
+    const fullHeatmap = weeks.slice(-52).map((w) =>
+      (w.contributionDays || []).map((d) => ({
+        date: d.date,
+        count: Number(d.contributionCount) || 0
+      }))
+    );
+
+    const monthNames = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    const weekdayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const monthlyTotals = Array(12).fill(0);
+    const weekdayTotals = Array(7).fill(0);
+    for (const d of days) {
+      const dt = new Date(`${d.date}T00:00:00Z`);
+      if (isNaN(dt.getTime())) continue;
+      const cnt = Number(d.contributionCount) || 0;
+      monthlyTotals[dt.getUTCMonth()] += cnt;
+      weekdayTotals[dt.getUTCDay()] += cnt;
+    }
+    const maxMonthVal = Math.max(...monthlyTotals);
+    const bestMonth = maxMonthVal > 0 ? monthNames[monthlyTotals.indexOf(maxMonthVal)] : 'September';
+    const maxWeekdayVal = Math.max(...weekdayTotals);
+    const bestDay = maxWeekdayVal > 0 ? weekdayNames[weekdayTotals.indexOf(maxWeekdayVal)] : 'Wed';
+
     return {
       totalContributions: Number(collection.contributionCalendar.totalContributions) || 0,
       totalCommitContributions:
@@ -333,7 +359,11 @@ async function fetchUserContributionTelemetry(username, token) {
         (Number(collection.restrictedContributionsCount) || 0),
       currentStreak,
       longestStreak,
-      heatmap: recentWeeks
+      heatmap: recentWeeks,
+      fullHeatmap,
+      monthlyTotals,
+      bestMonth,
+      bestDay
     };
   } catch (err) {
     return null;
@@ -874,6 +904,124 @@ async function main() {
     );
   }
 
+  const rawFullHeatmap =
+    gqlTelemetry && Array.isArray(gqlTelemetry.fullHeatmap) && gqlTelemetry.fullHeatmap.length > 0
+      ? gqlTelemetry.fullHeatmap
+      : rawHeatmap;
+
+  let wrappedFullHeatmap = [];
+  if (Array.isArray(rawFullHeatmap) && rawFullHeatmap.length > 0) {
+    const prevHeatmapMap = {};
+    if (Array.isArray(prevStats.heatmap)) {
+      for (const week of prevStats.heatmap) {
+        for (const d of week || []) {
+          if (d && d.date && Number(d.count) > 0) {
+            prevHeatmapMap[d.date] = Math.max(prevHeatmapMap[d.date] || 0, Number(d.count));
+          }
+        }
+      }
+    }
+    const repoPushDates = {};
+    for (const p of allProjects) {
+      for (const dt of [p.pushedAt, p.createdAt]) {
+        if (!dt) continue;
+        const dayKey = String(dt).slice(0, 10);
+        repoPushDates[dayKey] = (repoPushDates[dayKey] || 0) + (p.isPrivate ? 6 : 4);
+      }
+    }
+    const mappedWeeks = rawFullHeatmap.map((week) => {
+      const counts = [];
+      for (let i = 0; i < 7; i++) {
+        const d = (week || [])[i];
+        if (d && d.date) {
+          counts.push(Math.max(Number(d.count) || 0, repoPushDates[d.date] || 0, prevHeatmapMap[d.date] || 0));
+        } else {
+          counts.push(Number(d) || 0);
+        }
+      }
+      return counts;
+    });
+    if (mappedWeeks.length >= 52) {
+      wrappedFullHeatmap = mappedWeeks.slice(-52);
+    } else {
+      const pad = Array.from({ length: 52 - mappedWeeks.length }, () => [0, 0, 0, 0, 0, 0, 0]);
+      wrappedFullHeatmap = pad.concat(mappedWeeks);
+    }
+  } else {
+    wrappedFullHeatmap = Array.from({ length: 52 }, () => [0, 0, 0, 0, 0, 0, 0]);
+  }
+
+  const prevWrapped = existingData.wrapped || {};
+  let monthlyTotals =
+    gqlTelemetry && Array.isArray(gqlTelemetry.monthlyTotals)
+      ? gqlTelemetry.monthlyTotals
+      : Array.isArray(prevWrapped.monthlyTotals) && prevWrapped.monthlyTotals.length === 12
+      ? prevWrapped.monthlyTotals
+      : null;
+
+  let bestMonth = (gqlTelemetry && gqlTelemetry.bestMonth) || prevWrapped.bestMonth || '';
+  let bestDay = (gqlTelemetry && gqlTelemetry.bestDay) || prevWrapped.bestDay || '';
+
+  if ((!monthlyTotals || !bestMonth || !bestDay) && Array.isArray(githubStats.heatmap)) {
+    const mNames = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    const wdNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const mTotals = Array(12).fill(0);
+    const wdTotals = Array(7).fill(0);
+    for (const week of githubStats.heatmap) {
+      for (const d of week || []) {
+        if (!d || !d.date) continue;
+        const dt = new Date(`${d.date}T00:00:00Z`);
+        if (isNaN(dt.getTime())) continue;
+        const cnt = Number(d.count) || 0;
+        mTotals[dt.getUTCMonth()] += cnt;
+        wdTotals[dt.getUTCDay()] += cnt;
+      }
+    }
+    if (!monthlyTotals) monthlyTotals = mTotals;
+    if (!bestMonth) {
+      const maxM = Math.max(...monthlyTotals);
+      bestMonth = maxM > 0 ? mNames[monthlyTotals.indexOf(maxM)] : 'September';
+    }
+    if (!bestDay) {
+      const maxD = Math.max(...wdTotals);
+      bestDay = maxD > 0 ? wdNames[wdTotals.indexOf(maxD)] : 'Wed';
+    }
+  }
+
+  const wrappedCommits = bestCommits > 0 ? bestCommits : totalRepoCommits;
+  let powerLevel = 'Explorer';
+  let badge = 'Rising';
+  if (wrappedCommits >= 1500) {
+    powerLevel = 'Legend';
+    badge = 'Top 1%';
+  } else if (wrappedCommits >= 1000) {
+    powerLevel = 'Architect';
+    badge = 'Top 5%';
+  } else if (wrappedCommits >= 500) {
+    powerLevel = 'Ninja';
+    badge = 'Top 10%';
+  } else if (wrappedCommits >= 200) {
+    powerLevel = 'Builder';
+    badge = 'Top 20%';
+  }
+
+  const wrapped = {
+    year: new Date().getUTCFullYear(),
+    commits: wrappedCommits,
+    longestStreak: longestStreakVal,
+    activeStreak: currentStreakVal,
+    stars: totalStarsNum,
+    bestMonth: bestMonth || 'September',
+    bestDay: bestDay || 'Wed',
+    monthlyTotals: monthlyTotals || Array(12).fill(0),
+    powerLevel,
+    badge,
+    fullHeatmap: wrappedFullHeatmap
+  };
+
   const { generatedAt: _prevGeneratedAt, ...prevComparable } = existingData || {};
   const nextComparable = {
     username,
@@ -881,6 +1029,7 @@ async function main() {
     ongoingCount,
     completedCount,
     githubStats,
+    wrapped,
     languagesSummary,
     projects: allProjects
   };

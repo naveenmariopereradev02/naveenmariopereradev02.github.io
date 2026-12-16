@@ -1647,6 +1647,26 @@
       border-color: var(--border-hover);
     }
 
+    .btn-wrapped svg {
+      color: #d4ff3f;
+      filter: drop-shadow(0 0 6px rgba(212, 255, 63, 0.38));
+    }
+
+    .btn-wrapped:hover {
+      border-color: rgba(212, 255, 63, 0.55);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35), 0 0 18px rgba(212, 255, 63, 0.14);
+    }
+
+    html[data-theme="light"] .btn-wrapped svg {
+      color: #16a34a;
+      filter: none;
+    }
+
+    html[data-theme="light"] .btn-wrapped:hover {
+      border-color: rgba(22, 163, 74, 0.45);
+      box-shadow: 0 10px 22px rgba(22, 163, 74, 0.12);
+    }
+
     /* Hero Right: Portrait Cutout (Monochrome Hoodie Developer Style) */
     .hero-right {
       display: flex;
@@ -3849,6 +3869,12 @@
               </svg>
               <span>GitHub</span>
             </a>
+            <button type="button" id="heroWrappedBtn" class="btn-secondary btn-wrapped">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 1l2.6 7.4L22 11l-7.4 2.6L12 21l-2.6-7.4L2 11l7.4-2.6L12 1z" />
+              </svg>
+              <span>GitHub Wrapped</span>
+            </button>
           </div>
         </div>
 
@@ -6959,12 +6985,16 @@
       renderProfile(currentProfile);
       syncCvLinks();
       renderProjectsAndLanguages(currentProjectsData);
+      if (window.PortfolioWrapped && typeof window.PortfolioWrapped.setData === 'function') {
+        window.PortfolioWrapped.setData(currentProfile, currentProjectsData);
+      }
       initLiveCommitFeed(currentProfile.githubUsername, currentProjectsData);
     }
 
     bootstrap();
   </script>
   <script src="snow.js" defer></script>
+  <script src="wrapped.js" defer></script>
 </body>
 
 </html>
