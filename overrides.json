@@ -1,6 +1,9 @@
 {
   "_comment": "Use 'repos' to override specific GitHub repositories by their exact repo name. Set 'hide: true' to exclude a repo, 'featured: true' to highlight it, 'isPrivate: true' to flag private source repos, or 'ongoing: true/false' to override its timeline status.",
   "repos": {
+    "blooming-wishes-template": {
+      "demoUrl": "https://blooming-wishes-template.naveenmarioperera04.workers.dev"
+    },
     "trustlink": {
       "title": "TrustLink — Enterprise Identity & SSO Platform (OAuth 2.0 & OIDC)",
       "role": "SLT Internship — Core Identity & Security Lead",

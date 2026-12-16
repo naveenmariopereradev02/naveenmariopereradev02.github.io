@@ -6978,6 +6978,7 @@
           if (ov.pushedAt && !p.pushedAt) p.pushedAt = ov.pushedAt;
           if (ov.latestCommitMessage && !p.latestCommitMessage) p.latestCommitMessage = ov.latestCommitMessage;
           if (ov.branch && !p.branch) p.branch = ov.branch;
+          if ((ov.demoUrl || ov.homepage) && !p.homepage) p.homepage = ov.demoUrl || ov.homepage;
           if (typeof ov.commitCount === 'number' && ov.commitCount > (p.commitCount || 0)) p.commitCount = ov.commitCount;
         });
       }
