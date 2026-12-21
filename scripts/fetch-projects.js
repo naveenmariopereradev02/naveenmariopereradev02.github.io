@@ -564,12 +564,13 @@ async function main() {
     if (r.fork || r.archived) return false;
     if (selfRepoNames.has(r.name.toLowerCase())) return false;
 
-    // Safety rule for private repos: auto-sync if tagged with portfolio topic OR listed in overrides
+    // Safety rule for private repos: auto-sync if tagged with portfolio topic, listed in overrides, OR previously listed on the portfolio
     if (r.private) {
       const topics = (r.topics || []).map((t) => t.toLowerCase());
       const isTagged = topics.includes(portfolioTopic);
       const isOverridden = Boolean(repoOverrides[r.name.toLowerCase()]);
-      if (!isTagged && !isOverridden && !profile.includeAllPrivate) {
+      const wasPreviouslyListed = Boolean(prevProjectsMap[String(r.name || '').toLowerCase()]);
+      if (!isTagged && !isOverridden && !wasPreviouslyListed && !profile.includeAllPrivate) {
         return false;
       }
     }
@@ -591,6 +592,7 @@ async function main() {
     }
   }
 
+  const defaultPrivateMsg = 'Private Repository — Source code is currently private on GitHub. Direct repository access is restricted.';
   const fetchedProjects = [];
 
   for (const repo of candidateRepos) {
@@ -707,8 +709,6 @@ async function main() {
         ? override.techStack
         : Array.from(new Set([...Object.keys(languages), ...(repo.topics || [])]));
 
-    const defaultPrivateMsg = 'Private Enterprise Repository — Proprietary source code developed under organization access control (NDA). Direct source code access is restricted.';
-
     const effectiveCreatedAt = override.createdAt || repo.created_at;
     const repoPushTime = new Date(latestCommitDate || repo.pushed_at || 0).getTime();
     const overridePushTime = override.pushedAt ? new Date(override.pushedAt).getTime() : 0;
@@ -749,6 +749,10 @@ async function main() {
 
   // Merge with existing CV projects in projects.json if those CV projects aren't on GitHub yet
   const fetchedIds = new Set(fetchedProjects.map((p) => p.id.toLowerCase()));
+  const rawRepoNames = new Set(rawRepos.map((r) => String(r.name || '').toLowerCase()));
+  const escapedUser = String(username || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const ownRepoUrlRe = new RegExp(`^https://github\\.com/${escapedUser}/([^/?#]+?)(?:\\.git)?/?$`, 'i');
+
   const preservedCvProjects = (existingData.projects || [])
     .filter((p) => {
       const override = getOverride(p.id);
@@ -757,6 +761,14 @@ async function main() {
     })
     .map((p) => {
       const override = getOverride(p.id);
+      let effectivePrivate = typeof override.isPrivate === 'boolean' ? override.isPrivate : Boolean(p.isPrivate);
+      if (typeof override.isPrivate !== 'boolean' && !effectivePrivate && rawRepos.length > 0) {
+        const urlMatch = String(p.htmlUrl || '').trim().match(ownRepoUrlRe);
+        if (urlMatch && !rawRepoNames.has(urlMatch[1].toLowerCase())) {
+          effectivePrivate = true;
+          console.log(`  Auto-marked "${p.id}" as Private (no longer returned by GitHub API).`);
+        }
+      }
       return {
         ...p,
         branch: override.branch || p.branch || 'main',
@@ -781,13 +793,13 @@ async function main() {
         commitCount: typeof override.commitCount === 'number' ? override.commitCount : (p.commitCount || 0),
         isOngoing: typeof override.ongoing === 'boolean' ? override.ongoing : Boolean(p.isOngoing),
         featured: typeof override.featured === 'boolean' ? override.featured : Boolean(p.featured),
-        isPrivate: typeof override.isPrivate === 'boolean' ? override.isPrivate : Boolean(p.isPrivate),
-        htmlUrl: override.htmlUrl || p.htmlUrl || '',
+        isPrivate: effectivePrivate,
+        htmlUrl: effectivePrivate ? '' : (override.htmlUrl || p.htmlUrl || ''),
         screenshots:
           Array.isArray(override.screenshots) && override.screenshots.length > 0
             ? override.screenshots
             : (Array.isArray(p.screenshots) ? p.screenshots : []),
-        privateMessage: override.privateMessage || p.privateMessage || ''
+        privateMessage: override.privateMessage || (effectivePrivate ? (p.privateMessage || defaultPrivateMsg) : '')
       };
     });
 

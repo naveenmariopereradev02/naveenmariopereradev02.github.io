@@ -6671,7 +6671,7 @@
       try {
         // 2. Fetch live repositories sorted by most recent push (with cache-busting)
         const reposRes = await fetch(
-          `https://api.github.com/users/${encodeURIComponent(ghUser)}/repos?sort=pushed&per_page=30`,
+          `https://api.github.com/users/${encodeURIComponent(ghUser)}/repos?sort=pushed&per_page=100`,
           { cache: 'no-store' }
         );
 
@@ -6699,6 +6699,11 @@
               if (match) {
                 match.name = r.name;
                 if (r.pushed_at) match.pushedAt = r.pushed_at;
+                if (r.private === false && match.isPrivate && !String(match.privateMessage || '').includes('NDA')) {
+                  match.isPrivate = false;
+                  match.htmlUrl = r.html_url || match.htmlUrl;
+                  match.privateMessage = '';
+                }
                 if (r.html_url && !match.isPrivate) match.htmlUrl = r.html_url;
                 if (typeof r.stargazers_count === 'number') match.stars = r.stargazers_count;
                 if (typeof r.forks_count === 'number') match.forks = r.forks_count;
@@ -6741,6 +6746,22 @@
                 updatedAnyProject = true;
               }
             });
+
+            if (liveRepos.length < 100) {
+              const livePublicNames = new Set(liveRepos.map((r) => String(r.name || '').toLowerCase()));
+              const escapedGhUser = ghUser.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+              const ownRepoRe = new RegExp(`^https://github\\.com/${escapedGhUser}/([^/?#]+?)(?:\\.git)?/?$`, 'i');
+              projects.forEach((p) => {
+                if (!p || p.isPrivate) return;
+                const urlMatch = String(p.htmlUrl || '').trim().match(ownRepoRe);
+                if (urlMatch && !livePublicNames.has(urlMatch[1].toLowerCase())) {
+                  p.isPrivate = true;
+                  p.htmlUrl = '';
+                  p.privateMessage = p.privateMessage || 'Private Repository — Source code is currently private on GitHub. Direct repository access is restricted.';
+                  updatedAnyProject = true;
+                }
+              });
+            }
 
             if (updatedAnyProject && currentProjectsData) {
               currentProjectsData.totalRepos = currentProjectsData.projects.length;

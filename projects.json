@@ -1834,9 +1834,9 @@
       "dateLabel": "Dec 2026 — Present",
       "isOngoing": true,
       "featured": false,
-      "isPrivate": false,
-      "privateMessage": "",
-      "htmlUrl": "https://github.com/naveenmariopereradev02/blooming-wishes",
+      "isPrivate": true,
+      "privateMessage": "Private Repository — Source code is currently private on GitHub. Direct repository access is restricted.",
+      "htmlUrl": "",
       "homepage": "",
       "topics": [],
       "techStack": [
