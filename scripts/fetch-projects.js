@@ -736,6 +736,7 @@ async function main() {
       privateMessage: override.privateMessage || (isPrivate ? defaultPrivateMsg : ''),
       htmlUrl: isPrivate ? '' : (override.htmlUrl || repo.html_url || `https://github.com/${repoOwner}/${repo.name}`),
       homepage: override.demoUrl || repo.homepage || '',
+      screenshots: Array.isArray(override.screenshots) ? override.screenshots : [],
       topics: repo.topics || [],
       techStack,
       stars: repo.stargazers_count || 0,
@@ -782,6 +783,10 @@ async function main() {
         featured: typeof override.featured === 'boolean' ? override.featured : Boolean(p.featured),
         isPrivate: typeof override.isPrivate === 'boolean' ? override.isPrivate : Boolean(p.isPrivate),
         htmlUrl: override.htmlUrl || p.htmlUrl || '',
+        screenshots:
+          Array.isArray(override.screenshots) && override.screenshots.length > 0
+            ? override.screenshots
+            : (Array.isArray(p.screenshots) ? p.screenshots : []),
         privateMessage: override.privateMessage || p.privateMessage || ''
       };
     });

@@ -1126,6 +1126,201 @@
       font-size: 0.9rem;
     }
 
+    .arch-gallery-section {
+      margin: 16px 0 14px;
+    }
+
+    .arch-gallery-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .arch-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .arch-shot-card {
+      padding: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      text-align: left;
+      cursor: zoom-in;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .arch-shot-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(249, 115, 22, 0.55);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .arch-shot-img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    .arch-shot-caption {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 7px 10px;
+      line-height: 1.3;
+    }
+
+    html[data-theme="light"] .arch-modal {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: rgba(15, 23, 42, 0.14);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+    }
+
+    html[data-theme="light"] .arch-shot-card {
+      background: rgba(15, 23, 42, 0.03);
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+
+    html[data-theme="light"] .arch-shot-card:hover {
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.14);
+    }
+
+    @media (max-width: 520px) {
+      .arch-gallery-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .arch-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 10050;
+      background: rgba(5, 5, 8, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .arch-lightbox.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .arch-lightbox-inner {
+      position: relative;
+      width: 100%;
+      max-width: 1080px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .arch-lightbox-img {
+      max-width: 100%;
+      max-height: 78vh;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72);
+      object-fit: contain;
+      background: #0b0b0f;
+    }
+
+    .arch-lightbox-bar {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #f8fafc;
+      font-size: 0.82rem;
+    }
+
+    .arch-lightbox-caption {
+      font-weight: 600;
+      color: #e4e4e7;
+    }
+
+    .arch-lightbox-count {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: #a1a1aa;
+      white-space: nowrap;
+    }
+
+    .arch-lightbox-nav {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(18, 18, 24, 0.82);
+      color: #f8fafc;
+      font-size: 1.4rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .arch-lightbox-nav:hover {
+      background: rgba(249, 115, 22, 0.25);
+      border-color: rgba(249, 115, 22, 0.65);
+    }
+
+    .arch-lightbox-prev { left: 16px; }
+    .arch-lightbox-next { right: 16px; }
+
+    .arch-lightbox-close {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(18, 18, 24, 0.85);
+      color: #f8fafc;
+      font-size: 1.35rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .arch-lightbox-close:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
     /* ==========================================================================
        2026 FEATURE #2 & #6: INTERACTIVE AI ASSISTANT & DEVELOPER CLI MODAL
        ========================================================================== */
@@ -3677,12 +3872,33 @@
         End-to-End Architecture Flow
       </div>
       <div class="arch-flow-diagram" id="archModalFlow"></div>
+      <div class="arch-gallery-section" id="archModalGallerySection" style="display:none;">
+        <div class="arch-gallery-heading">
+          <span>Interface Screenshots</span>
+          <span id="archModalGalleryCount" style="opacity:0.75; font-weight:600;"></span>
+        </div>
+        <div class="arch-gallery-grid" id="archModalGallery"></div>
+      </div>
       <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); margin-top:14px; margin-bottom:8px;">
         Key Engineering Decisions &amp; Impact
       </div>
       <ul class="project-highlights" id="archModalHighlights" style="margin-bottom:16px;"></ul>
       <div class="project-tech-wrap" id="archModalTech"></div>
     </div>
+  </div>
+
+  <!-- Architecture Screenshot Lightbox -->
+  <div class="arch-lightbox" id="archLightbox" aria-hidden="true" role="dialog" aria-label="Screenshot Preview">
+    <button type="button" class="arch-lightbox-close" id="archLightboxCloseBtn" aria-label="Close Screenshot Preview">&times;</button>
+    <button type="button" class="arch-lightbox-nav arch-lightbox-prev" id="archLightboxPrevBtn" aria-label="Previous Screenshot">&#8249;</button>
+    <div class="arch-lightbox-inner">
+      <img class="arch-lightbox-img" id="archLightboxImg" src="" alt="" />
+      <div class="arch-lightbox-bar">
+        <span class="arch-lightbox-caption" id="archLightboxCaption"></span>
+        <span class="arch-lightbox-count" id="archLightboxCount"></span>
+      </div>
+    </div>
+    <button type="button" class="arch-lightbox-nav arch-lightbox-next" id="archLightboxNextBtn" aria-label="Next Screenshot">&#8250;</button>
   </div>
 
   <!-- 2026 FEATURE #2 & #6: ASK NAVEEN'S AI & DEVELOPER CLI MODAL -->
@@ -6502,8 +6718,71 @@
         { title: 'Image Compression', sub: 'Low-Bandwidth Opt' },
         { title: 'Firebase Cloud', sub: 'Firestore + Storage' },
         { title: 'Civic Dashboard', sub: 'SDG 11 Governance' }
+      ],
+      'blooming-wishes-template': [
+        { title: 'Wish Creator Studio', sub: 'Live Split-View Builder' },
+        { title: 'i18n & Theme Engine', sub: '4 Languages • 4 Themes' },
+        { title: 'Canvas & WebAudio', sub: 'Bow, Trees & Looping Music' },
+        { title: 'Cloudflare Workers', sub: 'Edge Hosting & URL State' }
       ]
     };
+
+    let activeArchScreenshots = [];
+    let activeArchShotIdx = 0;
+
+    function normalizeArchScreenshots(raw) {
+      if (!Array.isArray(raw)) return [];
+      return raw
+        .map((item, idx) => {
+          if (typeof item === 'string' && item.trim()) {
+            return { src: item.trim(), caption: `Screenshot ${idx + 1}` };
+          }
+          if (item && typeof item === 'object' && item.src) {
+            return { src: String(item.src), caption: String(item.caption || `Screenshot ${idx + 1}`) };
+          }
+          return null;
+        })
+        .filter(Boolean);
+    }
+
+    function updateArchLightboxView() {
+      const img = document.getElementById('archLightboxImg');
+      const caption = document.getElementById('archLightboxCaption');
+      const count = document.getElementById('archLightboxCount');
+      const prevBtn = document.getElementById('archLightboxPrevBtn');
+      const nextBtn = document.getElementById('archLightboxNextBtn');
+      const shot = activeArchScreenshots[activeArchShotIdx];
+      if (!img || !shot) return;
+      img.src = shot.src;
+      img.alt = shot.caption;
+      if (caption) caption.textContent = shot.caption;
+      if (count) count.textContent = `${activeArchShotIdx + 1} / ${activeArchScreenshots.length}`;
+      const multi = activeArchScreenshots.length > 1;
+      if (prevBtn) prevBtn.style.display = multi ? 'inline-flex' : 'none';
+      if (nextBtn) nextBtn.style.display = multi ? 'inline-flex' : 'none';
+    }
+
+    function openArchLightbox(idx) {
+      const lb = document.getElementById('archLightbox');
+      if (!lb || !activeArchScreenshots.length) return;
+      activeArchShotIdx = (idx + activeArchScreenshots.length) % activeArchScreenshots.length;
+      updateArchLightboxView();
+      lb.classList.add('open');
+      lb.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeArchLightbox() {
+      const lb = document.getElementById('archLightbox');
+      if (!lb) return;
+      lb.classList.remove('open');
+      lb.setAttribute('aria-hidden', 'true');
+    }
+
+    function stepArchLightbox(delta) {
+      if (activeArchScreenshots.length <= 1) return;
+      activeArchShotIdx = (activeArchShotIdx + delta + activeArchScreenshots.length) % activeArchScreenshots.length;
+      updateArchLightboxView();
+    }
 
     function openArchitectureModal(projectId) {
       const backdrop = document.getElementById('archModalBackdrop');
@@ -6534,6 +6813,26 @@
         ${idx < nodes.length - 1 ? '<span class="arch-arrow">→</span>' : ''}
       `).join('');
 
+      const gallerySection = document.getElementById('archModalGallerySection');
+      const galleryEl = document.getElementById('archModalGallery');
+      const galleryCountEl = document.getElementById('archModalGalleryCount');
+      activeArchScreenshots = normalizeArchScreenshots(p.screenshots);
+      if (gallerySection && galleryEl) {
+        if (activeArchScreenshots.length > 0) {
+          gallerySection.style.display = 'block';
+          if (galleryCountEl) galleryCountEl.textContent = `(${activeArchScreenshots.length})`;
+          galleryEl.innerHTML = activeArchScreenshots.map((shot, idx) => `
+            <button type="button" class="arch-shot-card" onclick="openArchLightbox(${idx})" title="View full screenshot">
+              <img class="arch-shot-img" src="${escapeHtml(shot.src)}" alt="${escapeHtml(shot.caption)}" loading="lazy" />
+              <span class="arch-shot-caption">${escapeHtml(shot.caption)}</span>
+            </button>
+          `).join('');
+        } else {
+          gallerySection.style.display = 'none';
+          galleryEl.innerHTML = '';
+        }
+      }
+
       document.getElementById('archModalHighlights').innerHTML = (p.highlights || []).map((h) => `<li>${escapeHtml(h)}</li>`).join('');
       document.getElementById('archModalTech').innerHTML = (p.techStack || []).map((t) => `<span class="tech-chip">${escapeHtml(t)}</span>`).join('');
 
@@ -6544,8 +6843,13 @@
     function initArchitectureModal() {
       const backdrop = document.getElementById('archModalBackdrop');
       const closeBtn = document.getElementById('archModalCloseBtn');
+      const lb = document.getElementById('archLightbox');
+      const lbClose = document.getElementById('archLightboxCloseBtn');
+      const lbPrev = document.getElementById('archLightboxPrevBtn');
+      const lbNext = document.getElementById('archLightboxNextBtn');
       if (!backdrop) return;
       const close = () => {
+        closeArchLightbox();
         backdrop.classList.remove('open');
         backdrop.setAttribute('aria-hidden', 'true');
       };
@@ -6553,7 +6857,26 @@
       backdrop.addEventListener('click', (e) => {
         if (e.target === backdrop) close();
       });
+      if (lbClose) lbClose.addEventListener('click', closeArchLightbox);
+      if (lbPrev) lbPrev.addEventListener('click', () => stepArchLightbox(-1));
+      if (lbNext) lbNext.addEventListener('click', () => stepArchLightbox(1));
+      if (lb) {
+        lb.addEventListener('click', (e) => {
+          if (e.target === lb) closeArchLightbox();
+        });
+      }
       window.addEventListener('keydown', (e) => {
+        if (lb && lb.classList.contains('open')) {
+          if (e.key === 'Escape') {
+            e.stopImmediatePropagation();
+            closeArchLightbox();
+          } else if (e.key === 'ArrowLeft') {
+            stepArchLightbox(-1);
+          } else if (e.key === 'ArrowRight') {
+            stepArchLightbox(1);
+          }
+          return;
+        }
         if (e.key === 'Escape' && backdrop.classList.contains('open')) close();
       });
     }
@@ -6979,6 +7302,7 @@
           if (ov.latestCommitMessage && !p.latestCommitMessage) p.latestCommitMessage = ov.latestCommitMessage;
           if (ov.branch && !p.branch) p.branch = ov.branch;
           if ((ov.demoUrl || ov.homepage) && !p.homepage) p.homepage = ov.demoUrl || ov.homepage;
+          if (Array.isArray(ov.screenshots) && ov.screenshots.length > 0) p.screenshots = ov.screenshots;
           if (typeof ov.commitCount === 'number' && ov.commitCount > (p.commitCount || 0)) p.commitCount = ov.commitCount;
         });
       }
