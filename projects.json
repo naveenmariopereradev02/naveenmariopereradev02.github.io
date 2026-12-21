@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T05:16:34.745Z",
+  "generatedAt": "2026-12-21T07:57:46.620Z",
   "username": "naveenmariopereradev02",
   "totalRepos": 12,
   "ongoingCount": 7,
@@ -7,8 +7,8 @@
   "githubStats": {
     "totalForks": "02",
     "totalStars": 21,
-    "totalRepoCommits": 1351,
-    "commits": "1351+",
+    "totalRepoCommits": 1352,
+    "commits": "1352+",
     "contributions": "1.5K+",
     "currentStreak": 50,
     "longestStreak": 107,
@@ -1137,7 +1137,7 @@
   },
   "wrapped": {
     "year": 2026,
-    "commits": 1351,
+    "commits": 1352,
     "longestStreak": 107,
     "activeStreak": 50,
     "stars": 21,
@@ -1155,7 +1155,7 @@
       232,
       128,
       203,
-      108
+      109
     ],
     "powerLevel": "Architect",
     "badge": "Top 5%",
@@ -1634,21 +1634,21 @@
     {
       "name": "Dart",
       "bytes": 1909308,
-      "percentage": 38.1,
+      "percentage": 37.7,
       "repoCount": 3,
       "color": "#00B4AB"
     },
     {
       "name": "JavaScript",
       "bytes": 1838878,
-      "percentage": 36.7,
+      "percentage": 36.3,
       "repoCount": 7,
       "color": "#f1e05a"
     },
     {
       "name": "TypeScript",
       "bytes": 545101,
-      "percentage": 10.9,
+      "percentage": 10.8,
       "repoCount": 3,
       "color": "#3178c6"
     },
@@ -1667,6 +1667,13 @@
       "color": "#3572A5"
     },
     {
+      "name": "HTML",
+      "bytes": 98036,
+      "percentage": 1.9,
+      "repoCount": 8,
+      "color": "#e34c26"
+    },
+    {
       "name": "CSS",
       "bytes": 97337,
       "percentage": 1.9,
@@ -1676,16 +1683,9 @@
     {
       "name": "C++",
       "bytes": 53073,
-      "percentage": 1.1,
+      "percentage": 1,
       "repoCount": 2,
       "color": "#f34b7d"
-    },
-    {
-      "name": "HTML",
-      "bytes": 50633,
-      "percentage": 1,
-      "repoCount": 8,
-      "color": "#e34c26"
     },
     {
       "name": "CMake",
@@ -1768,8 +1768,8 @@
         "🎄 Christmas — Festive bauble target + light-green layered Christmas tree with 27 blinking bulbs & gifts"
       ],
       "createdAt": "2026-12-11T09:26:41Z",
-      "pushedAt": "2026-12-21T05:14:02Z",
-      "latestCommitMessage": "chore(marketing): add marketing poster and 3D hero artwork",
+      "pushedAt": "2026-12-21T06:18:38Z",
+      "latestCommitMessage": "chore(marketing):add editable poster HTML source",
       "dateLabel": "Dec 2026 — Present",
       "isOngoing": true,
       "featured": false,
@@ -1780,19 +1780,19 @@
       "topics": [],
       "techStack": [
         "TypeScript",
+        "HTML",
         "JavaScript",
-        "CSS",
-        "HTML"
+        "CSS"
       ],
       "stars": 0,
       "forks": 0,
-      "commitCount": 94,
+      "commitCount": 95,
       "primaryLanguage": "TypeScript",
       "languages": {
         "TypeScript": 335309,
+        "HTML": 51558,
         "JavaScript": 19129,
-        "CSS": 13993,
-        "HTML": 4155
+        "CSS": 13993
       }
     },
     {
