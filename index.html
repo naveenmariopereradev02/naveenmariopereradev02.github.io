@@ -3694,10 +3694,272 @@
         padding: 48px 0;
       }
     }
+
+    /* ==========================================================================
+       3-SECOND INTRO LOADING SCREEN ("I am a PROGRAMMER" — Black / White / Orange)
+       ========================================================================== */
+    html.intro-active body {
+      overflow: hidden;
+    }
+
+    html.intro-active #hero .hero-left,
+    html.intro-active #hero .hero-right {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+
+    html.intro-revealed #hero .hero-left,
+    html.intro-revealed #hero .hero-right {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html.intro-revealed #hero .hero-right {
+      transition-delay: 0.08s;
+    }
+
+    #introLoader {
+      position: fixed;
+      inset: 0;
+      z-index: 10100;
+      background:
+        radial-gradient(circle at 50% 44%, rgba(249, 115, 22, 0.16) 0%, rgba(251, 146, 60, 0.05) 36%, transparent 66%),
+        #050507;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font-family: var(--font-mono);
+      text-align: center;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s ease;
+    }
+
+    #introLoader.intro-exit {
+      opacity: 0;
+      transform: translateY(-18px) scale(1.02);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      max-width: 960px;
+      width: 100%;
+    }
+
+    .intro-prefix,
+    .intro-word,
+    .intro-comment,
+    .intro-tag,
+    .intro-mantra {
+      opacity: 0;
+      transform: translateY(14px);
+      animation: introFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .intro-prefix {
+      color: #f8fafc;
+      font-size: clamp(1.1rem, 2.6vw, 1.85rem);
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      animation-delay: 0.08s;
+    }
+
+    .intro-word {
+      font-size: clamp(2.1rem, 8.2vw, 5.4rem);
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      line-height: 1.08;
+      margin-top: -8px;
+      padding-left: 0.14em;
+      background: linear-gradient(90deg, #ea580c 0%, #f97316 32%, #fbbf24 68%, #ffffff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      filter: drop-shadow(0 0 28px rgba(249, 115, 22, 0.32));
+      animation-delay: 0.22s;
+    }
+
+    .intro-comment {
+      font-size: clamp(0.84rem, 1.7vw, 1.12rem);
+      color: #a1a1aa;
+      line-height: 1.7;
+      margin-top: 4px;
+      animation-delay: 0.46s;
+    }
+
+    .intro-c-slash,
+    .intro-c-code {
+      color: #f97316;
+    }
+
+    .intro-c-code {
+      color: #fb923c;
+      font-weight: 600;
+    }
+
+    .intro-c-sol {
+      color: #fbbf24;
+      font-weight: 600;
+    }
+
+    .intro-tag {
+      font-size: clamp(0.84rem, 1.6vw, 1.08rem);
+      margin-top: 10px;
+      letter-spacing: 0.04em;
+      animation-delay: 0.72s;
+    }
+
+    .intro-bracket {
+      color: #71717a;
+    }
+
+    .intro-tag-name {
+      background: linear-gradient(90deg, #f97316 0%, #fbbf24 55%, #ffffff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      font-weight: 600;
+    }
+
+    .intro-mantra {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: clamp(0.76rem, 1.45vw, 0.96rem);
+      margin-top: 6px;
+      letter-spacing: 0.04em;
+      animation-delay: 0.96s;
+    }
+
+    .intro-brace { color: #d4d4d8; }
+    .intro-dot { color: #52525b; }
+    .intro-m1 { color: #f97316; }
+    .intro-m2 { color: #fb923c; }
+    .intro-m3 { color: #fbbf24; }
+    .intro-m4 { color: #f8fafc; }
+
+    .intro-progress-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .intro-progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #ea580c 0%, #f97316 38%, #fbbf24 72%, #ffffff 100%);
+      box-shadow: 0 0 12px rgba(249, 115, 22, 0.65);
+      animation: introProgress 3s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+    }
+
+    @keyframes introFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes introProgress {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .intro-prefix,
+      .intro-word,
+      .intro-comment,
+      .intro-tag,
+      .intro-mantra {
+        opacity: 1;
+        transform: none;
+        animation: none;
+      }
+      .intro-progress-bar {
+        width: 100%;
+        animation: none;
+      }
+      #introLoader {
+        transition: opacity 0.22s ease, visibility 0.22s ease;
+      }
+      #introLoader.intro-exit {
+        transform: none;
+      }
+      html.intro-active #hero .hero-left,
+      html.intro-active #hero .hero-right,
+      html.intro-revealed #hero .hero-left,
+      html.intro-revealed #hero .hero-right {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+    }
   </style>
 </head>
 
 <body>
+  <div id="introLoader" role="status" aria-label="Loading Naveen Perera Portfolio">
+    <div class="intro-inner">
+      <div class="intro-prefix">I am a</div>
+      <div class="intro-word">PROGRAMMER</div>
+      <div class="intro-comment">
+        <div><span class="intro-c-slash">//</span> I don't just write <span class="intro-c-code">code</span>,</div>
+        <div>I build <span class="intro-c-sol">solutions</span>.</div>
+      </div>
+      <div class="intro-tag">
+        <span class="intro-bracket">&lt;/</span><span class="intro-tag-name">problem_solver</span><span class="intro-bracket">&gt;</span>
+      </div>
+      <div class="intro-mantra">
+        <span class="intro-brace">{</span>
+        <span class="intro-m1">focus</span>
+        <span class="intro-dot">&bull;</span>
+        <span class="intro-m2">code</span>
+        <span class="intro-dot">&bull;</span>
+        <span class="intro-m3">debug</span>
+        <span class="intro-dot">&bull;</span>
+        <span class="intro-m4">repeat</span>
+        <span class="intro-brace">}</span>
+      </div>
+    </div>
+    <div class="intro-progress-track" aria-hidden="true">
+      <div class="intro-progress-bar"></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var forceIntro = params.get('intro') === '1';
+        var seen = sessionStorage.getItem('nmp_intro_seen') === '1';
+        var el = document.getElementById('introLoader');
+        if (seen && !forceIntro) {
+          if (el) el.remove();
+        } else {
+          document.documentElement.classList.add('intro-active');
+          window.__nmpIntroStart = Date.now();
+        }
+      } catch (e) {}
+    })();
+  </script>
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
   <!-- TOP LEFT CONTROLS (Secret Admin Visitor Telemetry - Left Side) -->
@@ -7273,7 +7535,52 @@
       });
     }
 
+    let introDismissed = false;
+    let introFailsafeTimer = null;
+
+    function dismissIntroLoader() {
+      if (introDismissed) return;
+      introDismissed = true;
+      if (introFailsafeTimer) {
+        clearTimeout(introFailsafeTimer);
+        introFailsafeTimer = null;
+      }
+      try {
+        sessionStorage.setItem('nmp_intro_seen', '1');
+      } catch (e) {}
+      const loader = document.getElementById('introLoader');
+      const root = document.documentElement;
+      if (!loader) {
+        root.classList.remove('intro-active');
+        root.classList.add('intro-revealed');
+        return;
+      }
+      loader.classList.add('intro-exit');
+      root.classList.remove('intro-active');
+      root.classList.add('intro-revealed');
+      setTimeout(() => {
+        if (loader && loader.parentNode) loader.remove();
+      }, 700);
+    }
+
+    function initIntroLoader() {
+      const loader = document.getElementById('introLoader');
+      if (!loader) return;
+      introFailsafeTimer = setTimeout(dismissIntroLoader, 3800);
+    }
+
+    function finishIntroLoader() {
+      const loader = document.getElementById('introLoader');
+      if (!loader || introDismissed) return;
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const minDuration = reduced ? 250 : 3000;
+      const elapsed = Date.now() - (window.__nmpIntroStart || Date.now());
+      const remaining = Math.max(0, minDuration - elapsed);
+      setTimeout(dismissIntroLoader, remaining);
+    }
+
     async function bootstrap() {
+      initIntroLoader();
       initTheme();
       initHeatmap();
       initScrollSpy();
@@ -7310,6 +7617,7 @@
       renderProfile(currentProfile);
       syncCvLinks();
       renderProjectsAndLanguages(currentProjectsData);
+      finishIntroLoader();
       if (window.PortfolioWrapped && typeof window.PortfolioWrapped.setData === 'function') {
         window.PortfolioWrapped.setData(currentProfile, currentProjectsData);
       }
