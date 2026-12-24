@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T20:34:21.362Z",
+  "generatedAt": "2026-12-24T08:41:16.594Z",
   "username": "naveenmariopereradev02",
   "totalRepos": 12,
   "ongoingCount": 7,
@@ -7,9 +7,9 @@
   "githubStats": {
     "totalForks": "02",
     "totalStars": 21,
-    "totalRepoCommits": 1354,
-    "commits": "1354+",
-    "contributions": "1.5K+",
+    "totalRepoCommits": 1413,
+    "commits": "1413+",
+    "contributions": "1.6K+",
     "currentStreak": 50,
     "longestStreak": 107,
     "heatmap": [
@@ -1142,14 +1142,14 @@
         },
         {
           "date": "2026-12-24",
-          "count": 0
+          "count": 6
         }
       ]
     ]
   },
   "wrapped": {
     "year": 2026,
-    "commits": 1354,
+    "commits": 1413,
     "longestStreak": 107,
     "activeStreak": 50,
     "stars": 21,
@@ -1636,7 +1636,7 @@
         7,
         0,
         0,
-        0,
+        6,
         0,
         0
       ]
@@ -1644,72 +1644,72 @@
   },
   "languagesSummary": [
     {
-      "name": "Dart",
-      "bytes": 1909308,
-      "percentage": 37.7,
-      "repoCount": 3,
-      "color": "#00B4AB"
-    },
-    {
       "name": "JavaScript",
-      "bytes": 1838878,
-      "percentage": 36.3,
+      "bytes": 3355729,
+      "percentage": 51,
       "repoCount": 7,
       "color": "#f1e05a"
     },
     {
+      "name": "Dart",
+      "bytes": 1909308,
+      "percentage": 29,
+      "repoCount": 3,
+      "color": "#00B4AB"
+    },
+    {
       "name": "TypeScript",
       "bytes": 541707,
-      "percentage": 10.7,
+      "percentage": 8.2,
       "repoCount": 3,
       "color": "#3178c6"
     },
     {
       "name": "Jupyter Notebook",
       "bytes": 232298,
-      "percentage": 4.6,
+      "percentage": 3.5,
       "repoCount": 1,
       "color": "#DA5B0B"
     },
     {
       "name": "Python",
       "bytes": 212214,
-      "percentage": 4.2,
+      "percentage": 3.2,
       "repoCount": 4,
       "color": "#3572A5"
     },
     {
       "name": "HTML",
       "bytes": 98036,
-      "percentage": 1.9,
+      "percentage": 1.5,
       "repoCount": 8,
       "color": "#e34c26"
     },
     {
       "name": "CSS",
       "bytes": 97337,
-      "percentage": 1.9,
+      "percentage": 1.5,
       "repoCount": 6,
       "color": "#563d7c"
     },
     {
       "name": "C++",
       "bytes": 53073,
-      "percentage": 1,
+      "percentage": 0.8,
       "repoCount": 2,
       "color": "#f34b7d"
     },
     {
       "name": "CMake",
       "bytes": 40203,
-      "percentage": 0.8,
+      "percentage": 0.6,
       "repoCount": 2,
       "color": "hsl(329, 75%, 55%)"
     },
     {
       "name": "Shell",
       "bytes": 14952,
-      "percentage": 0.3,
+      "percentage": 0.2,
       "repoCount": 1,
       "color": "#89e051"
     },
@@ -1737,7 +1737,7 @@
     {
       "name": "C",
       "bytes": 3013,
-      "percentage": 0.1,
+      "percentage": 0,
       "repoCount": 2,
       "color": "#555555"
     },
@@ -2076,8 +2076,8 @@
         "Containerized with Docker and Nginx, applying rate limiting and vulnerability scanning."
       ],
       "createdAt": "2026-07-28T00:00:00Z",
-      "pushedAt": "2026-12-16T18:15:58Z",
-      "latestCommitMessage": "chore(clients): update clients index page",
+      "pushedAt": "2026-12-24T05:01:53Z",
+      "latestCommitMessage": "feat(app): add global cascade animations, messages route, and profile/settings redirects",
       "dateLabel": "Jul 2026 — Present",
       "isOngoing": true,
       "featured": true,
@@ -2100,10 +2100,10 @@
       ],
       "stars": 0,
       "forks": 0,
-      "commitCount": 358,
+      "commitCount": 417,
       "primaryLanguage": "JavaScript",
       "languages": {
-        "JavaScript": 1622301,
+        "JavaScript": 3139152,
         "CSS": 16560,
         "Dockerfile": 6170,
         "PLpgSQL": 5318,
