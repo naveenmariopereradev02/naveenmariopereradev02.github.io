@@ -91,13 +91,24 @@
         ? precomputed.commits
         : typeof stats.totalRepoCommits === 'number' && stats.totalRepoCommits > 0
         ? stats.totalRepoCommits
-        : parseNumber(stats.commits) || 850;
+        : parseNumber(stats.commits);
 
     const longestStreak =
-      precomputed.longestStreak ?? stats.longestStreak ?? profileStats.longestStreak ?? 0;
+      typeof precomputed.longestStreak === 'number'
+        ? precomputed.longestStreak
+        : typeof stats.longestStreak === 'number'
+        ? stats.longestStreak
+        : (typeof profileStats.longestStreak === 'number' ? profileStats.longestStreak : 0);
     const activeStreak =
-      precomputed.activeStreak ?? stats.currentStreak ?? profileStats.currentStreak ?? 0;
-    const stars = precomputed.stars ?? stats.totalStars ?? 0;
+      typeof precomputed.activeStreak === 'number'
+        ? precomputed.activeStreak
+        : typeof stats.currentStreak === 'number'
+        ? stats.currentStreak
+        : (typeof profileStats.currentStreak === 'number' ? profileStats.currentStreak : 0);
+    const stars =
+      typeof precomputed.stars === 'number'
+        ? precomputed.stars
+        : (typeof stats.totalStars === 'number' ? stats.totalStars : 0);
 
     // Aggregate monthlyTotals, bestMonth, and bestDay from heatmap when not precomputed
     let months = Array.isArray(precomputed.monthlyTotals) && precomputed.monthlyTotals.length === 12

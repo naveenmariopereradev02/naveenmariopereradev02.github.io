@@ -370,8 +370,10 @@ async function fetchUserContributionTelemetry(username, token) {
   }
 }
 
-async function resolveActiveBranchAndHead(repoOwner, repoName, defaultBranch, preferredBranch, token) {
+async function resolveActiveBranchAndHead(repoOwner, repoName, defaultBranch, preferredBranch, token, authorUsername = '', authorEmail = '') {
   const baseDefault = defaultBranch || 'main';
+  const normalizedAuthor = String(authorUsername || '').trim().toLowerCase();
+  const isExternalOwner = Boolean(normalizedAuthor) && String(repoOwner || '').toLowerCase() !== normalizedAuthor;
   const candidates = new Set();
   if (preferredBranch) candidates.add(preferredBranch);
 
@@ -383,7 +385,12 @@ async function resolveActiveBranchAndHead(repoOwner, repoName, defaultBranch, pr
       token
     );
     if (Array.isArray(events)) {
-      const pushEv = events.find((ev) => ev && ev.type === 'PushEvent' && ev.payload && ev.payload.ref);
+      const pushEv = events.find((ev) => {
+        if (!ev || ev.type !== 'PushEvent' || !ev.payload || !ev.payload.ref) return false;
+        if (!normalizedAuthor) return true;
+        const actorLogin = ev.actor && ev.actor.login ? String(ev.actor.login).toLowerCase() : '';
+        return actorLogin === normalizedAuthor;
+      });
       if (pushEv) {
         pushEventBranch = String(pushEv.payload.ref).replace(/^refs\/heads\//, '').trim();
         pushEventTime = pushEv.created_at ? new Date(pushEv.created_at).getTime() : 0;
@@ -411,49 +418,81 @@ async function resolveActiveBranchAndHead(repoOwner, repoName, defaultBranch, pr
     // Ignore if branches endpoint is unavailable
   }
 
+  async function fetchBranchCommits(branch, authorParam) {
+    const authorQs = authorParam ? `&author=${encodeURIComponent(authorParam)}` : '';
+    const { data: commits, headers } = await githubFetchWithHeaders(
+      `https://api.github.com/repos/${encodeURIComponent(repoOwner)}/${encodeURIComponent(repoName)}/commits?sha=${encodeURIComponent(branch)}${authorQs}&per_page=1`,
+      token
+    );
+    if (!Array.isArray(commits) || commits.length === 0) {
+      return { commits: [], count: 0 };
+    }
+    const lastPageCount = parseLastPageFromLink(headers.get('link'));
+    return {
+      commits,
+      count: lastPageCount && lastPageCount > 0 ? lastPageCount : commits.length
+    };
+  }
+
   let activeBranch = preferredBranch || pushEventBranch || baseDefault;
   let bestTime = -1;
   let latestCommitMessage = '';
   let latestCommitDate = null;
   let maxCommitCount = 0;
 
+  function applyBranchResult(branch, result) {
+    if (!result || !Array.isArray(result.commits) || result.commits.length === 0) return;
+    if (result.count > maxCommitCount) {
+      maxCommitCount = result.count;
+    }
+    const head = result.commits[0];
+    if (head && head.commit) {
+      const msg = String(head.commit.message || '').split('\n')[0].trim();
+      const dateStr =
+        (head.commit.committer && head.commit.committer.date) ||
+        (head.commit.author && head.commit.author.date) ||
+        '';
+      const ts = dateStr ? new Date(dateStr).getTime() : 0;
+      // If a recent PushEvent by this author targeted this branch, treat its event timestamp as a floor so rebased pushes still win
+      const effectiveTs =
+        pushEventBranch && branch === pushEventBranch && pushEventTime > ts ? pushEventTime : ts;
+      const isPreferredTie =
+        effectiveTs === bestTime &&
+        ((pushEventBranch && branch === pushEventBranch) ||
+          (preferredBranch && branch === preferredBranch));
+      if (effectiveTs > bestTime || isPreferredTie) {
+        bestTime = effectiveTs;
+        activeBranch = branch;
+        latestCommitMessage = msg;
+        latestCommitDate = dateStr || null;
+      }
+    }
+  }
+
   for (const branch of candidates) {
     try {
-      const { data: commits, headers } = await githubFetchWithHeaders(
-        `https://api.github.com/repos/${encodeURIComponent(repoOwner)}/${encodeURIComponent(repoName)}/commits?sha=${encodeURIComponent(branch)}&per_page=1`,
-        token
-      );
-      const lastPageCount = parseLastPageFromLink(headers.get('link'));
-      if (lastPageCount && lastPageCount > maxCommitCount) {
-        maxCommitCount = lastPageCount;
-      } else if (Array.isArray(commits) && commits.length > maxCommitCount) {
-        maxCommitCount = commits.length;
+      let result = await fetchBranchCommits(branch, authorUsername);
+      if (result.count === 0 && authorEmail) {
+        result = await fetchBranchCommits(branch, authorEmail);
       }
-
-      if (Array.isArray(commits) && commits.length > 0 && commits[0].commit) {
-        const msg = String(commits[0].commit.message || '').split('\n')[0].trim();
-        const dateStr =
-          (commits[0].commit.committer && commits[0].commit.committer.date) ||
-          (commits[0].commit.author && commits[0].commit.author.date) ||
-          '';
-        const ts = dateStr ? new Date(dateStr).getTime() : 0;
-        // If a recent PushEvent targeted this branch, treat its event timestamp as a floor so rebased/fast-forward pushes still win
-        const effectiveTs =
-          pushEventBranch && branch === pushEventBranch && pushEventTime > ts ? pushEventTime : ts;
-        const isPreferredTie =
-          effectiveTs === bestTime &&
-          ((pushEventBranch && branch === pushEventBranch) ||
-            (preferredBranch && branch === preferredBranch));
-        if (effectiveTs > bestTime || isPreferredTie) {
-          bestTime = effectiveTs;
-          activeBranch = branch;
-          latestCommitMessage = msg;
-          latestCommitDate = dateStr || null;
-        }
-      }
+      applyBranchResult(branch, result);
     } catch (e) {
       if (branch === preferredBranch || branch === baseDefault) {
         console.warn(`  Warning: Failed to read commits for ${repoOwner}/${repoName}@${branch}: ${e.message}`);
+      }
+    }
+  }
+
+  // Only on the user's own repos, fall back to unfiltered commits if no commits matched author username/email (e.g. unlinked git email)
+  if (maxCommitCount === 0 && !isExternalOwner) {
+    const fallbackBranches = Array.from(new Set([preferredBranch, baseDefault].filter(Boolean)));
+    for (const branch of fallbackBranches) {
+      try {
+        const result = await fetchBranchCommits(branch, '');
+        applyBranchResult(branch, result);
+        if (maxCommitCount > 0) break;
+      } catch (e) {
+        // Ignore fallback failure
       }
     }
   }
@@ -595,19 +634,24 @@ async function main() {
   const defaultPrivateMsg = 'Private Repository — Source code is currently private on GitHub. Direct repository access is restricted.';
   const fetchedProjects = [];
 
+  const authorEmail = (profile.contact && profile.contact.email) || '';
+
   for (const repo of candidateRepos) {
     const override = getOverride(repo.name);
     const repoOwner = (repo.owner && repo.owner.login) || username;
+    const isExternalOwner = String(repoOwner || '').toLowerCase() !== String(username || '').toLowerCase();
     const isPrivate = typeof override.isPrivate === 'boolean' ? override.isPrivate : Boolean(repo.private);
     const defaultBranch = repo.default_branch || 'main';
 
-    // Resolve most active branch (checks override.branch, PushEvent ref, default branch, and all repo branches)
+    // Resolve most active branch & authored commits (filters out collaborator pushes on shared repos)
     const branchMeta = await resolveActiveBranchAndHead(
       repoOwner,
       repo.name,
       defaultBranch,
       override.branch || '',
-      token
+      token,
+      username,
+      authorEmail
     );
     const activeBranch = branchMeta.activeBranch || override.branch || defaultBranch;
 
@@ -662,28 +706,32 @@ async function main() {
       languages = { [repo.language]: 10000 };
     }
 
-    // 3. Apply latest commit message & commit count from active branch (preserve previous values on transient API hiccups)
+    // 3. Apply latest authored commit message & commit count (never retain collaborator counts on external-owner repos)
     const prevProj = prevProjectsMap[String(repo.name || '').toLowerCase()] || {};
-    let latestCommitMessage =
-      branchMeta.latestCommitMessage ||
-      override.latestCommitMessage ||
-      prevProj.latestCommitMessage ||
-      '';
+    let latestCommitMessage = isExternalOwner
+      ? (branchMeta.latestCommitMessage || override.latestCommitMessage || (branchMeta.latestCommitDate ? '' : prevProj.latestCommitMessage) || '')
+      : (branchMeta.latestCommitMessage || override.latestCommitMessage || prevProj.latestCommitMessage || '');
     let latestCommitDate = branchMeta.latestCommitDate || null;
-    const repoCommitCount = Math.max(
-      Number(override.commitCount) || 0,
-      Number(branchMeta.commitCount) || 0,
-      branchMeta.commitCount > 0 ? 0 : (Number(prevProj.commitCount) || 0)
-    );
+    const repoCommitCount = branchMeta.commitCount > 0
+      ? Math.max(Number(override.commitCount) || 0, branchMeta.commitCount)
+      : (isExternalOwner
+          ? (Number(override.commitCount) || 0)
+          : Math.max(Number(override.commitCount) || 0, Number(prevProj.commitCount) || 0));
     console.log(
-      `  -> ${repoOwner}/${repo.name}@${activeBranch} | pushed=${latestCommitDate || repo.pushed_at} | commits=${repoCommitCount} | msg="${latestCommitMessage.slice(0, 60)}"`
+      `  -> ${repoOwner}/${repo.name}@${activeBranch} | pushed=${latestCommitDate || (isExternalOwner ? 'author-none' : repo.pushed_at)} | commits=${repoCommitCount} | external=${isExternalOwner} | msg="${latestCommitMessage.slice(0, 60)}"`
     );
 
-    // 4. Determine Ongoing vs Completed
-    const latestPushMs = Math.max(
-      new Date(repo.pushed_at || 0).getTime(),
-      new Date(latestCommitDate || 0).getTime()
-    );
+    const effectiveCreatedAt = override.createdAt || repo.created_at;
+    const repoPushTime = new Date((isExternalOwner ? (latestCommitDate || '') : (latestCommitDate || repo.pushed_at || '')) || 0).getTime();
+    const overridePushTime = override.pushedAt ? new Date(override.pushedAt).getTime() : 0;
+    const effectivePushedAt = isExternalOwner
+      ? (branchMeta.latestCommitDate || override.pushedAt || prevProj.pushedAt || repo.created_at)
+      : (repoPushTime >= overridePushTime
+          ? (latestCommitDate || repo.pushed_at || override.pushedAt)
+          : override.pushedAt);
+
+    // 4. Determine Ongoing vs Completed from effectivePushedAt (not teammate repo.pushed_at on external repos)
+    const latestPushMs = new Date(effectivePushedAt || 0).getTime();
     const daysSincePush = Math.max(
       0,
       (Date.now() - latestPushMs) / (1000 * 60 * 60 * 24)
@@ -708,14 +756,6 @@ async function main() {
       Array.isArray(override.techStack) && override.techStack.length > 0
         ? override.techStack
         : Array.from(new Set([...Object.keys(languages), ...(repo.topics || [])]));
-
-    const effectiveCreatedAt = override.createdAt || repo.created_at;
-    const repoPushTime = new Date(latestCommitDate || repo.pushed_at || 0).getTime();
-    const overridePushTime = override.pushedAt ? new Date(override.pushedAt).getTime() : 0;
-    const effectivePushedAt =
-      repoPushTime >= overridePushTime
-        ? (latestCommitDate || repo.pushed_at || override.pushedAt)
-        : override.pushedAt;
 
     fetchedProjects.push({
       id: repo.name,
@@ -850,16 +890,13 @@ async function main() {
   const totalStarsNum = allProjects.reduce((sum, p) => sum + (Number(p.stars) || 0), 0);
   const totalRepoCommits = allProjects.reduce((sum, p) => sum + (Number(p.commitCount) || 0), 0);
 
-  const bestCommits = Math.max(
-    totalRepoCommits,
-    gqlTelemetry ? gqlTelemetry.totalCommitContributions : 0,
-    baseCommits
-  );
-  const bestContribs = Math.max(
-    gqlTelemetry ? gqlTelemetry.totalContributions : 0,
-    totalRepoCommits + allProjects.length * 12,
-    baseContribs
-  );
+  const bestCommits = gqlTelemetry
+    ? Math.max(totalRepoCommits, gqlTelemetry.totalCommitContributions)
+    : (totalRepoCommits > 0 ? totalRepoCommits : baseCommits);
+  const bestContribs =
+    gqlTelemetry && gqlTelemetry.totalContributions > 0
+      ? gqlTelemetry.totalContributions
+      : Math.max(totalRepoCommits, baseContribs);
 
   const formatCompact = (num) => {
     if (num >= 1000) {
@@ -868,57 +905,68 @@ async function main() {
     return `${num}+`;
   };
 
-  const currentStreakVal = Math.max(
-    gqlTelemetry && gqlTelemetry.currentStreak > 0 ? gqlTelemetry.currentStreak : 0,
-    baseCurrentStreak + (ongoingCount > 0 ? 2 : 0)
-  );
-  const longestStreakVal =
-    gqlTelemetry && gqlTelemetry.longestStreak > 0
-      ? Math.max(gqlTelemetry.longestStreak, baseLongestStreak)
-      : Math.max(baseLongestStreak, currentStreakVal);
+  const currentStreakVal = gqlTelemetry
+    ? gqlTelemetry.currentStreak
+    : baseCurrentStreak;
+  const longestStreakVal = gqlTelemetry
+    ? gqlTelemetry.longestStreak
+    : baseLongestStreak;
 
   const githubStats = {
     totalForks: String(totalForksNum).padStart(2, '0'),
     totalStars: totalStarsNum,
     totalRepoCommits,
-    commits: bestCommits > 0 ? `${bestCommits}+` : (baseStats.commits || '850+'),
-    contributions: bestContribs > 0 ? formatCompact(bestContribs) : (baseStats.contributions || '1.2K+'),
+    totalContributions: bestContribs,
+    commits: bestCommits > 0 ? `${bestCommits}+` : (baseStats.commits || '0+'),
+    contributions: bestContribs > 0 ? formatCompact(bestContribs) : (baseStats.contributions || '0+'),
     currentStreak: currentStreakVal,
     longestStreak: longestStreakVal
   };
 
-  const rawHeatmap =
+  const hasFreshGqlHeatmap = Boolean(
     gqlTelemetry && Array.isArray(gqlTelemetry.heatmap) && gqlTelemetry.heatmap.length > 0
-      ? gqlTelemetry.heatmap
-      : Array.isArray(prevStats.heatmap) && prevStats.heatmap.length > 0
-      ? prevStats.heatmap
-      : null;
+  );
+  const rawHeatmap = hasFreshGqlHeatmap
+    ? gqlTelemetry.heatmap
+    : Array.isArray(prevStats.heatmap) && prevStats.heatmap.length > 0
+    ? prevStats.heatmap
+    : null;
 
   if (rawHeatmap) {
-    const prevHeatmapMap = {};
-    if (Array.isArray(prevStats.heatmap)) {
-      for (const week of prevStats.heatmap) {
-        for (const d of week || []) {
-          if (d && d.date && Number(d.count) > 0) {
-            prevHeatmapMap[d.date] = Math.max(prevHeatmapMap[d.date] || 0, Number(d.count));
+    if (hasFreshGqlHeatmap) {
+      // Exact real GitHub GraphQL contribution calendar (zero artificial inflation)
+      githubStats.heatmap = rawHeatmap.map((week) =>
+        (week || []).map((d) => ({
+          date: d.date,
+          count: Math.max(0, Number(d.count) || 0)
+        }))
+      );
+    } else {
+      const prevHeatmapMap = {};
+      if (Array.isArray(prevStats.heatmap)) {
+        for (const week of prevStats.heatmap) {
+          for (const d of week || []) {
+            if (d && d.date && Number(d.count) > 0) {
+              prevHeatmapMap[d.date] = Math.max(prevHeatmapMap[d.date] || 0, Number(d.count));
+            }
           }
         }
       }
-    }
-    const repoPushDates = {};
-    for (const p of allProjects) {
-      for (const dt of [p.pushedAt, p.createdAt]) {
-        if (!dt) continue;
-        const dayKey = String(dt).slice(0, 10);
-        repoPushDates[dayKey] = (repoPushDates[dayKey] || 0) + (p.isPrivate ? 6 : 4);
+      const repoPushDates = {};
+      for (const p of allProjects) {
+        for (const dt of [p.pushedAt, p.createdAt]) {
+          if (!dt) continue;
+          const dayKey = String(dt).slice(0, 10);
+          repoPushDates[dayKey] = (repoPushDates[dayKey] || 0) + (p.isPrivate ? 6 : 4);
+        }
       }
+      githubStats.heatmap = rawHeatmap.map((week) =>
+        (week || []).map((d) => ({
+          date: d.date,
+          count: Math.max(Number(d.count) || 0, repoPushDates[d.date] || 0, prevHeatmapMap[d.date] || 0)
+        }))
+      );
     }
-    githubStats.heatmap = rawHeatmap.map((week) =>
-      (week || []).map((d) => ({
-        date: d.date,
-        count: Math.max(Number(d.count) || 0, repoPushDates[d.date] || 0, prevHeatmapMap[d.date] || 0)
-      }))
-    );
   }
 
   const rawFullHeatmap =
@@ -928,36 +976,48 @@ async function main() {
 
   let wrappedFullHeatmap = [];
   if (Array.isArray(rawFullHeatmap) && rawFullHeatmap.length > 0) {
-    const prevHeatmapMap = {};
-    if (Array.isArray(prevStats.heatmap)) {
-      for (const week of prevStats.heatmap) {
-        for (const d of week || []) {
-          if (d && d.date && Number(d.count) > 0) {
-            prevHeatmapMap[d.date] = Math.max(prevHeatmapMap[d.date] || 0, Number(d.count));
+    let mappedWeeks;
+    if (hasFreshGqlHeatmap) {
+      mappedWeeks = rawFullHeatmap.map((week) => {
+        const counts = [];
+        for (let i = 0; i < 7; i++) {
+          const d = (week || [])[i];
+          counts.push(d && typeof d === 'object' ? Math.max(0, Number(d.count) || 0) : Math.max(0, Number(d) || 0));
+        }
+        return counts;
+      });
+    } else {
+      const prevHeatmapMap = {};
+      if (Array.isArray(prevStats.heatmap)) {
+        for (const week of prevStats.heatmap) {
+          for (const d of week || []) {
+            if (d && d.date && Number(d.count) > 0) {
+              prevHeatmapMap[d.date] = Math.max(prevHeatmapMap[d.date] || 0, Number(d.count));
+            }
           }
         }
       }
-    }
-    const repoPushDates = {};
-    for (const p of allProjects) {
-      for (const dt of [p.pushedAt, p.createdAt]) {
-        if (!dt) continue;
-        const dayKey = String(dt).slice(0, 10);
-        repoPushDates[dayKey] = (repoPushDates[dayKey] || 0) + (p.isPrivate ? 6 : 4);
-      }
-    }
-    const mappedWeeks = rawFullHeatmap.map((week) => {
-      const counts = [];
-      for (let i = 0; i < 7; i++) {
-        const d = (week || [])[i];
-        if (d && d.date) {
-          counts.push(Math.max(Number(d.count) || 0, repoPushDates[d.date] || 0, prevHeatmapMap[d.date] || 0));
-        } else {
-          counts.push(Number(d) || 0);
+      const repoPushDates = {};
+      for (const p of allProjects) {
+        for (const dt of [p.pushedAt, p.createdAt]) {
+          if (!dt) continue;
+          const dayKey = String(dt).slice(0, 10);
+          repoPushDates[dayKey] = (repoPushDates[dayKey] || 0) + (p.isPrivate ? 6 : 4);
         }
       }
-      return counts;
-    });
+      mappedWeeks = rawFullHeatmap.map((week) => {
+        const counts = [];
+        for (let i = 0; i < 7; i++) {
+          const d = (week || [])[i];
+          if (d && d.date) {
+            counts.push(Math.max(Number(d.count) || 0, repoPushDates[d.date] || 0, prevHeatmapMap[d.date] || 0));
+          } else {
+            counts.push(Number(d) || 0);
+          }
+        }
+        return counts;
+      });
+    }
     if (mappedWeeks.length >= 52) {
       wrappedFullHeatmap = mappedWeeks.slice(-52);
     } else {

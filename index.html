@@ -5469,11 +5469,17 @@
       if (elForks) elForks.textContent = forksDisplay;
 
       const repoCommitsSum = projects.reduce((acc, p) => acc + (Number(p.commitCount) || 0), 0);
-      const baseCommitsNum = parseInt(String(gsData.commits || gsProfile.commits || '850').replace(/[^0-9]/g, ''), 10) || 850;
-      const bestCommitsNum = Math.max(repoCommitsSum, baseCommitsNum);
       const elCommits = document.getElementById('bentoCommits');
       if (elCommits) {
-        elCommits.textContent = `${bestCommitsNum}+`;
+        if (gsData.commits) {
+          elCommits.textContent = gsData.commits;
+        } else if (typeof gsData.totalRepoCommits === 'number' && gsData.totalRepoCommits > 0) {
+          elCommits.textContent = `${gsData.totalRepoCommits}+`;
+        } else if (repoCommitsSum > 0) {
+          elCommits.textContent = `${repoCommitsSum}+`;
+        } else {
+          elCommits.textContent = gsProfile.commits || '0+';
+        }
       }
 
       const elContribs = document.getElementById('bentoContributions');
@@ -5482,16 +5488,24 @@
       }
 
       const elCurStreak = document.getElementById('bentoCurrentStreak');
-      if (elCurStreak && (gsData.currentStreak || gsProfile.currentStreak)) {
-        elCurStreak.textContent = gsData.currentStreak || gsProfile.currentStreak;
+      if (elCurStreak) {
+        if (typeof gsData.currentStreak === 'number') {
+          elCurStreak.textContent = gsData.currentStreak;
+        } else if (typeof gsProfile.currentStreak === 'number') {
+          elCurStreak.textContent = gsProfile.currentStreak;
+        }
       }
 
       const elLongStreak = document.getElementById('bentoLongestStreak');
-      if (elLongStreak && (gsData.longestStreak || gsProfile.longestStreak)) {
-        elLongStreak.textContent = gsData.longestStreak || gsProfile.longestStreak;
+      if (elLongStreak) {
+        if (typeof gsData.longestStreak === 'number') {
+          elLongStreak.textContent = gsData.longestStreak;
+        } else if (typeof gsProfile.longestStreak === 'number') {
+          elLongStreak.textContent = gsProfile.longestStreak;
+        }
       }
 
-      updateBentoActivityChart(projects);
+      updateBentoActivityChart(projects, data);
       initHeatmap(data);
 
       // Bento Languages Card (Top 3–4 glowing 3D pills matching Screenshot 3)
@@ -5844,49 +5858,81 @@
     }
 
     // Build Dynamic 12-Month Activity Spline Chart from Repository Timestamps
-    function updateBentoActivityChart(projects = []) {
+    function updateBentoActivityChart(projects = [], data = currentProjectsData) {
       const areaEl = document.getElementById('bentoChartArea');
       const lineEl = document.getElementById('bentoChartLine');
       const monthsEl = document.getElementById('bentoChartMonths');
       const rangeEl = document.getElementById('bentoChartRange');
       if (!areaEl || !lineEl || !monthsEl) return;
 
-      let latestMs = Date.now();
-      (projects || []).forEach((p) => {
-        const t = p && p.pushedAt ? new Date(p.pushedAt).getTime() : 0;
-        if (!isNaN(t) && t > latestMs) latestMs = t;
-      });
-      const anchor = new Date(latestMs);
-
       const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      const baseline = [38, 22, 58, 52, 30, 44, 40, 48, 34, 42, 60, 66];
-      const windowMonths = [];
-      for (let i = 11; i >= 0; i--) {
-        const d = new Date(Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth() - i, 1));
-        windowMonths.push({
-          year: d.getUTCFullYear(),
-          month: d.getUTCMonth(),
-          label: monthNames[d.getUTCMonth()],
-          score: baseline[11 - i]
-        });
+
+      // Prefer exact real 12-month totals from GitHub GraphQL (matches GitHub Wrapped 1:1)
+      let realMonths =
+        data && data.wrapped && Array.isArray(data.wrapped.monthlyTotals) && data.wrapped.monthlyTotals.length === 12
+          ? data.wrapped.monthlyTotals.map((n) => Math.max(0, Number(n) || 0))
+          : null;
+
+      let chartYear = (data && data.wrapped && data.wrapped.year) || new Date((data && data.generatedAt) || Date.now()).getUTCFullYear();
+
+      if (!realMonths && data && data.githubStats && Array.isArray(data.githubStats.heatmap) && data.githubStats.heatmap.length > 0) {
+        const totals = Array(12).fill(0);
+        let sawDate = false;
+        for (const week of data.githubStats.heatmap) {
+          for (const d of week || []) {
+            if (!d || !d.date) continue;
+            const dt = new Date(`${d.date}T00:00:00Z`);
+            if (isNaN(dt.getTime())) continue;
+            sawDate = true;
+            totals[dt.getUTCMonth()] += Math.max(0, Number(d.count) || 0);
+            chartYear = dt.getUTCFullYear();
+          }
+        }
+        if (sawDate) realMonths = totals;
       }
 
-      (projects || []).forEach((p) => {
-        if (!p) return;
-        const created = p.createdAt ? new Date(p.createdAt) : null;
-        const pushed = p.pushedAt ? new Date(p.pushedAt) : null;
-        windowMonths.forEach((m, idx) => {
-          if (created && !isNaN(created) && created.getUTCFullYear() === m.year && created.getUTCMonth() === m.month) {
-            m.score += 16;
-          }
-          if (pushed && !isNaN(pushed) && pushed.getUTCFullYear() === m.year && pushed.getUTCMonth() === m.month) {
-            m.score += 26;
-          }
-          if (p.isOngoing && idx >= 10) {
-            m.score += 8;
-          }
+      let windowMonths = [];
+      if (realMonths) {
+        windowMonths = monthNames.map((label, idx) => ({
+          year: chartYear,
+          month: idx,
+          label,
+          score: realMonths[idx]
+        }));
+      } else {
+        let latestMs = Date.now();
+        (projects || []).forEach((p) => {
+          const t = p && p.pushedAt ? new Date(p.pushedAt).getTime() : 0;
+          if (!isNaN(t) && t > latestMs) latestMs = t;
         });
-      });
+        const anchor = new Date(latestMs);
+        const baseline = [38, 22, 58, 52, 30, 44, 40, 48, 34, 42, 60, 66];
+        for (let i = 11; i >= 0; i--) {
+          const d = new Date(Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth() - i, 1));
+          windowMonths.push({
+            year: d.getUTCFullYear(),
+            month: d.getUTCMonth(),
+            label: monthNames[d.getUTCMonth()],
+            score: baseline[11 - i]
+          });
+        }
+        (projects || []).forEach((p) => {
+          if (!p) return;
+          const created = p.createdAt ? new Date(p.createdAt) : null;
+          const pushed = p.pushedAt ? new Date(p.pushedAt) : null;
+          windowMonths.forEach((m, idx) => {
+            if (created && !isNaN(created) && created.getUTCFullYear() === m.year && created.getUTCMonth() === m.month) {
+              m.score += 16;
+            }
+            if (pushed && !isNaN(pushed) && pushed.getUTCFullYear() === m.year && pushed.getUTCMonth() === m.month) {
+              m.score += 26;
+            }
+            if (p.isOngoing && idx >= 10) {
+              m.score += 8;
+            }
+          });
+        });
+      }
 
       const minScore = Math.min(...windowMonths.map((m) => m.score));
       const maxScore = Math.max(...windowMonths.map((m) => m.score), minScore + 1);
@@ -5937,32 +5983,24 @@
         .filter((t) => !isNaN(t));
 
       if (gqlWeeks) {
-        gqlWeeks.slice(-38).forEach((week, col) => {
+        let lastAnyInfo = '';
+        gqlWeeks.slice(-38).forEach((week) => {
           html += '<div class="heatmap-col">';
-          (week || []).slice(0, 7).forEach((dayObj, row) => {
-            const parsed = dayObj && dayObj.date ? new Date(dayObj.date) : null;
-            const cellMs = parsed && !isNaN(parsed) ? parsed.getTime() : 0;
-            const repoBoost = cellMs
-              ? repoDayTimestamps.reduce((acc, ts) => {
-                  const deltaDays = Math.abs(cellMs - ts) / 86400000;
-                  return deltaDays <= 1.2 ? acc + 6 : deltaDays <= 4 ? acc + 2 : acc;
-                }, 0)
-              : 0;
-            const seed = (col * 7 + row * 13 + 5) % 17;
-            const baseLevel = seed > 13 ? 3 : seed > 10 ? 2 : seed > 5 ? 1 : 0;
-            const baseCount = baseLevel === 0 ? 1 : baseLevel * 3 + (col % 3);
-            const rawGqlCount = Number(dayObj && dayObj.count) || 0;
-            const count = Math.max(rawGqlCount, repoBoost > 0 ? repoBoost + baseCount : baseCount);
+          (week || []).slice(0, 7).forEach((dayObj) => {
+            const parsed = dayObj && dayObj.date ? new Date(`${dayObj.date}T00:00:00Z`) : null;
+            const count = Math.max(0, Number(dayObj && dayObj.count) || 0);
             const level = count >= 10 ? 4 : count >= 6 ? 3 : count >= 3 ? 2 : count >= 1 ? 1 : 0;
             const dateLabel = parsed && !isNaN(parsed)
               ? parsed.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })
               : (dayObj && dayObj.date) || 'Recent';
             const info = `${count} Contribution${count === 1 ? '' : 's'} · ${dateLabel}`;
-            if (rawGqlCount > 0 || repoBoost > 0 || !defaultTooltipInfo) defaultTooltipInfo = info;
+            lastAnyInfo = info;
+            if (count > 0) defaultTooltipInfo = info;
             html += `<div class="heatmap-cell" data-level="${level}" data-info="${escapeHtml(info)}"></div>`;
           });
           html += '</div>';
         });
+        if (!defaultTooltipInfo) defaultTooltipInfo = lastAnyInfo;
       } else {
         let anchorMs = Date.now();
         projects.forEach((p) => {
@@ -6152,6 +6190,9 @@
                 });
               }
               renderProjectsAndLanguages(currentProjectsData);
+              if (window.PortfolioWrapped && typeof window.PortfolioWrapped.setData === 'function') {
+                window.PortfolioWrapped.setData(currentProfile, currentProjectsData);
+              }
             } catch (err) {}
             await initLiveCommitFeed(currentProfile.githubUsername, currentProjectsData, true);
             text.textContent = 'Synced with GitHub ✓';
@@ -6772,6 +6813,9 @@
                 return new Date(b.pushedAt || 0).getTime() - new Date(a.pushedAt || 0).getTime();
               });
               renderProjectsAndLanguages(currentProjectsData);
+              if (window.PortfolioWrapped && typeof window.PortfolioWrapped.setData === 'function') {
+                window.PortfolioWrapped.setData(currentProfile, currentProjectsData);
+              }
             }
 
             // Pick the most recently pushed public repo (excluding the portfolio / profile README repo itself)
@@ -6809,7 +6853,15 @@
                 if (evRes.ok) {
                   const repoEvents = await evRes.json();
                   if (Array.isArray(repoEvents)) {
-                    const pushEv = repoEvents.find((ev) => ev && ev.type === 'PushEvent' && ev.payload && ev.payload.ref);
+                    const pushEv = repoEvents.find(
+                      (ev) =>
+                        ev &&
+                        ev.type === 'PushEvent' &&
+                        ev.payload &&
+                        ev.payload.ref &&
+                        ev.actor &&
+                        String(ev.actor.login || '').toLowerCase() === ghUser.toLowerCase()
+                    );
                     if (pushEv) {
                       const pushedBranch = String(pushEv.payload.ref).replace(/^refs\/heads\//, '').trim();
                       if (pushedBranch) activeBranch = pushedBranch;
@@ -6824,14 +6876,22 @@
               const liveRepoHtmlUrl = activeBranch
                 ? `${latestPublicRepo.html_url}/commits/${encodeURIComponent(activeBranch)}`
                 : `${latestPublicRepo.html_url}/commits`;
+              const authorQs = `author=${encodeURIComponent(ghUser)}`;
               const commitsUrl = activeBranch
+                ? `https://api.github.com/repos/${encodeURIComponent(ghUser)}/${encodeURIComponent(latestPublicRepo.name)}/commits?sha=${encodeURIComponent(activeBranch)}&${authorQs}&per_page=15`
+                : `https://api.github.com/repos/${encodeURIComponent(ghUser)}/${encodeURIComponent(latestPublicRepo.name)}/commits?${authorQs}&per_page=15`;
+              const fallbackCommitsUrl = activeBranch
                 ? `https://api.github.com/repos/${encodeURIComponent(ghUser)}/${encodeURIComponent(latestPublicRepo.name)}/commits?sha=${encodeURIComponent(activeBranch)}&per_page=15`
                 : `https://api.github.com/repos/${encodeURIComponent(ghUser)}/${encodeURIComponent(latestPublicRepo.name)}/commits?per_page=15`;
 
-              // 3. Fetch actual latest commits from the active branch of that public repository
-              const commitsRes = await fetch(commitsUrl, { cache: 'no-store' });
+              // 3. Fetch actual latest authored commits from the active branch of that public repository
+              let commitsRes = await fetch(commitsUrl, { cache: 'no-store' });
               if (commitsRes.ok) {
-                const commits = await commitsRes.json();
+                let commits = await commitsRes.json();
+                if (!Array.isArray(commits) || commits.length === 0) {
+                  const fbRes = await fetch(fallbackCommitsUrl, { cache: 'no-store' });
+                  if (fbRes.ok) commits = await fbRes.json();
+                }
                 if (Array.isArray(commits) && commits.length > 0) {
                   const head = commits[0];
                   const headMsg = String((head.commit && head.commit.message) || 'Updated repository')
@@ -6855,7 +6915,7 @@
                   showPublicCommitInTicker(
                     latestPublicRepo.name,
                     headMsg,
-                    latestPublicRepo.pushed_at,
+                    headDateStr,
                     serverNowMs,
                     recentBatchCount,
                     liveRepoHtmlUrl,
