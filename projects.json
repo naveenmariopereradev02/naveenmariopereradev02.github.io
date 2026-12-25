@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T18:56:17.490Z",
+  "generatedAt": "2026-12-25T15:29:15.460Z",
   "username": "naveenmariopereradev02",
   "totalRepos": 12,
   "ongoingCount": 7,
@@ -7,11 +7,12 @@
   "githubStats": {
     "totalForks": "02",
     "totalStars": 21,
-    "totalRepoCommits": 1413,
-    "commits": "1413+",
-    "contributions": "1.6K+",
-    "currentStreak": 50,
-    "longestStreak": 107,
+    "totalRepoCommits": 1096,
+    "totalContributions": 755,
+    "commits": "1096+",
+    "contributions": "755+",
+    "currentStreak": 1,
+    "longestStreak": 16,
     "heatmap": [
       [
         {
@@ -126,7 +127,7 @@
         },
         {
           "date": "2026-05-01",
-          "count": 4
+          "count": 0
         },
         {
           "date": "2026-05-02",
@@ -144,7 +145,7 @@
         },
         {
           "date": "2026-05-05",
-          "count": 4
+          "count": 0
         },
         {
           "date": "2026-05-06",
@@ -230,7 +231,7 @@
         },
         {
           "date": "2026-05-25",
-          "count": 4
+          "count": 0
         },
         {
           "date": "2026-05-26",
@@ -250,7 +251,7 @@
         },
         {
           "date": "2026-05-30",
-          "count": 4
+          "count": 0
         }
       ],
       [
@@ -340,7 +341,7 @@
         },
         {
           "date": "2026-06-20",
-          "count": 4
+          "count": 0
         }
       ],
       [
@@ -490,7 +491,7 @@
         },
         {
           "date": "2026-07-25",
-          "count": 8
+          "count": 2
         }
       ],
       [
@@ -504,7 +505,7 @@
         },
         {
           "date": "2026-07-28",
-          "count": 6
+          "count": 2
         },
         {
           "date": "2026-07-29",
@@ -710,7 +711,7 @@
         },
         {
           "date": "2026-09-14",
-          "count": 4
+          "count": 2
         },
         {
           "date": "2026-09-15",
@@ -1022,7 +1023,7 @@
         },
         {
           "date": "2026-11-26",
-          "count": 6
+          "count": 0
         },
         {
           "date": "2026-11-27",
@@ -1040,11 +1041,11 @@
         },
         {
           "date": "2026-11-30",
-          "count": 6
+          "count": 0
         },
         {
           "date": "2026-12-01",
-          "count": 6
+          "count": 2
         },
         {
           "date": "2026-12-02",
@@ -1070,7 +1071,7 @@
         },
         {
           "date": "2026-12-07",
-          "count": 6
+          "count": 1
         },
         {
           "date": "2026-12-08",
@@ -1078,15 +1079,15 @@
         },
         {
           "date": "2026-12-09",
-          "count": 41
+          "count": 0
         },
         {
           "date": "2026-12-10",
-          "count": 10
+          "count": 0
         },
         {
           "date": "2026-12-11",
-          "count": 12
+          "count": 11
         },
         {
           "date": "2026-12-12",
@@ -1108,7 +1109,7 @@
         },
         {
           "date": "2026-12-16",
-          "count": 6
+          "count": 2
         },
         {
           "date": "2026-12-17",
@@ -1126,7 +1127,7 @@
       [
         {
           "date": "2026-12-20",
-          "count": 4
+          "count": 3
         },
         {
           "date": "2026-12-21",
@@ -1142,20 +1143,20 @@
         },
         {
           "date": "2026-12-24",
-          "count": 6
+          "count": 0
         },
         {
           "date": "2026-12-25",
-          "count": 0
+          "count": 1
         }
       ]
     ]
   },
   "wrapped": {
     "year": 2026,
-    "commits": 1413,
-    "longestStreak": 107,
-    "activeStreak": 50,
+    "commits": 1096,
+    "longestStreak": 16,
+    "activeStreak": 1,
     "stars": 21,
     "bestMonth": "September",
     "bestDay": "Wed",
@@ -1171,7 +1172,7 @@
       232,
       128,
       203,
-      114
+      115
     ],
     "powerLevel": "Architect",
     "badge": "Top 5%",
@@ -1335,15 +1336,6 @@
         0,
         0,
         0,
-        4,
-        0
-      ],
-      [
-        0,
-        0,
-        4,
-        0,
-        0,
         0,
         0
       ],
@@ -1364,15 +1356,6 @@
         0,
         0,
         0
-      ],
-      [
-        0,
-        4,
-        0,
-        0,
-        0,
-        0,
-        4
       ],
       [
         0,
@@ -1399,7 +1382,25 @@
         0,
         0,
         0,
-        4
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
       ],
       [
         0,
@@ -1444,12 +1445,12 @@
         1,
         3,
         1,
-        8
+        2
       ],
       [
         1,
         3,
-        6,
+        2,
         4,
         1,
         0,
@@ -1511,7 +1512,7 @@
       ],
       [
         3,
-        4,
+        2,
         0,
         0,
         0,
@@ -1604,14 +1605,14 @@
         0,
         1,
         0,
-        6,
+        0,
         0,
         0
       ],
       [
         0,
-        6,
-        6,
+        0,
+        2,
         2,
         0,
         3,
@@ -1619,29 +1620,29 @@
       ],
       [
         0,
-        6,
+        1,
         0,
-        41,
-        10,
-        12,
+        0,
+        0,
+        11,
         43
       ],
       [
         29,
         11,
         0,
-        6,
+        2,
         0,
         0,
         0
       ],
       [
-        4,
+        3,
         7,
         0,
         0,
-        6,
         0,
+        1,
         0
       ]
     ]
@@ -1910,7 +1911,7 @@
       ],
       "stars": 0,
       "forks": 0,
-      "commitCount": 190,
+      "commitCount": 137,
       "primaryLanguage": "Dart",
       "languages": {
         "Dart": 1159204,
@@ -2080,8 +2081,8 @@
         "Containerized with Docker and Nginx, applying rate limiting and vulnerability scanning."
       ],
       "createdAt": "2026-07-28T00:00:00Z",
-      "pushedAt": "2026-12-24T05:01:53Z",
-      "latestCommitMessage": "feat(app): add global cascade animations, messages route, and profile/settings redirects",
+      "pushedAt": "2026-12-16T06:10:16Z",
+      "latestCommitMessage": "fix(auth): apply fixed single-viewport layout and scroll lock to Reset Password",
       "dateLabel": "Jul 2026 — Present",
       "isOngoing": true,
       "featured": true,
@@ -2104,7 +2105,7 @@
       ],
       "stars": 0,
       "forks": 0,
-      "commitCount": 417,
+      "commitCount": 153,
       "primaryLanguage": "JavaScript",
       "languages": {
         "JavaScript": 3139152,
