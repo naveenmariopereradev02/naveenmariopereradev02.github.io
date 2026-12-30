@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T21:19:36.479Z",
+  "generatedAt": "2026-12-30T22:29:54.096Z",
   "username": "naveenmariopereradev02",
   "totalRepos": 12,
   "ongoingCount": 7,
@@ -1140,6 +1140,10 @@
         {
           "date": "2026-12-30",
           "count": 0
+        },
+        {
+          "date": "2026-12-31",
+          "count": 0
         }
       ]
     ]
@@ -1642,50 +1646,50 @@
   "languagesSummary": [
     {
       "name": "JavaScript",
-      "bytes": 3355729,
-      "percentage": 51,
+      "bytes": 3484915,
+      "percentage": 49.4,
       "repoCount": 7,
       "color": "#f1e05a"
     },
     {
       "name": "Dart",
-      "bytes": 1909308,
-      "percentage": 29,
+      "bytes": 2260386,
+      "percentage": 32,
       "repoCount": 3,
       "color": "#00B4AB"
     },
     {
       "name": "TypeScript",
       "bytes": 541707,
-      "percentage": 8.2,
+      "percentage": 7.7,
       "repoCount": 3,
       "color": "#3178c6"
     },
     {
       "name": "Jupyter Notebook",
       "bytes": 232298,
-      "percentage": 3.5,
+      "percentage": 3.3,
       "repoCount": 1,
       "color": "#DA5B0B"
     },
     {
       "name": "Python",
       "bytes": 212214,
-      "percentage": 3.2,
+      "percentage": 3,
       "repoCount": 4,
       "color": "#3572A5"
     },
     {
       "name": "HTML",
       "bytes": 98036,
-      "percentage": 1.5,
+      "percentage": 1.4,
       "repoCount": 8,
       "color": "#e34c26"
     },
     {
       "name": "CSS",
       "bytes": 97337,
-      "percentage": 1.5,
+      "percentage": 1.4,
       "repoCount": 6,
       "color": "#563d7c"
     },
@@ -1712,7 +1716,7 @@
     },
     {
       "name": "Swift",
-      "bytes": 6445,
+      "bytes": 6556,
       "percentage": 0.1,
       "repoCount": 3,
       "color": "#F05138"
@@ -1906,10 +1910,10 @@
       "commitCount": 137,
       "primaryLanguage": "Dart",
       "languages": {
-        "Dart": 1159204,
+        "Dart": 1510282,
         "C++": 27897,
         "CMake": 20458,
-        "Swift": 3092,
+        "Swift": 3203,
         "HTML": 2216,
         "C": 1525,
         "Kotlin": 151,
@@ -2100,7 +2104,7 @@
       "commitCount": 153,
       "primaryLanguage": "JavaScript",
       "languages": {
-        "JavaScript": 3139152,
+        "JavaScript": 3268338,
         "CSS": 16560,
         "Dockerfile": 6170,
         "PLpgSQL": 5318,
