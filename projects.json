@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T17:26:02.226Z",
+  "generatedAt": "2026-12-31T21:36:21.979Z",
   "username": "naveenmariopereradev02",
   "totalRepos": 12,
   "ongoingCount": 7,
@@ -7,10 +7,10 @@
   "githubStats": {
     "totalForks": "02",
     "totalStars": 21,
-    "totalRepoCommits": 1097,
-    "totalContributions": 759,
-    "commits": "1097+",
-    "contributions": "759+",
+    "totalRepoCommits": 1098,
+    "totalContributions": 760,
+    "commits": "1098+",
+    "contributions": "760+",
     "currentStreak": 1,
     "longestStreak": 16,
     "heatmap": [
@@ -1143,14 +1143,18 @@
         },
         {
           "date": "2026-12-31",
-          "count": 4
+          "count": 5
+        },
+        {
+          "date": "2027-01-01",
+          "count": 0
         }
       ]
     ]
   },
   "wrapped": {
     "year": 2026,
-    "commits": 1097,
+    "commits": 1098,
     "longestStreak": 16,
     "activeStreak": 1,
     "stars": 21,
@@ -1168,7 +1172,7 @@
       232,
       128,
       203,
-      119
+      120
     ],
     "powerLevel": "Architect",
     "badge": "Top 5%",
@@ -1637,7 +1641,7 @@
         0,
         0,
         0,
-        4,
+        5,
         0,
         0
       ]
@@ -1646,22 +1650,22 @@
   "languagesSummary": [
     {
       "name": "JavaScript",
-      "bytes": 3483333,
-      "percentage": 49.4,
+      "bytes": 3485878,
+      "percentage": 49.2,
       "repoCount": 7,
       "color": "#f1e05a"
     },
     {
       "name": "Dart",
       "bytes": 2260386,
-      "percentage": 32,
+      "percentage": 31.9,
       "repoCount": 3,
       "color": "#00B4AB"
     },
     {
       "name": "TypeScript",
-      "bytes": 541707,
-      "percentage": 7.7,
+      "bytes": 570183,
+      "percentage": 8,
       "repoCount": 3,
       "color": "#3178c6"
     },
@@ -1680,6 +1684,13 @@
       "color": "#3572A5"
     },
     {
+      "name": "CSS",
+      "bytes": 99761,
+      "percentage": 1.4,
+      "repoCount": 6,
+      "color": "#563d7c"
+    },
+    {
       "name": "HTML",
       "bytes": 98036,
       "percentage": 1.4,
@@ -1687,16 +1698,9 @@
       "color": "#e34c26"
     },
     {
-      "name": "CSS",
-      "bytes": 97337,
-      "percentage": 1.4,
-      "repoCount": 6,
-      "color": "#563d7c"
-    },
-    {
       "name": "C++",
       "bytes": 53073,
-      "percentage": 0.8,
+      "percentage": 0.7,
       "repoCount": 2,
       "color": "#f34b7d"
     },
@@ -1771,8 +1775,8 @@
       "branch": "main",
       "title": "Blooming Wishes Template",
       "role": "Active Development",
-      "description": "An interactive, mobile-first animated greeting template with 6 occasion presets, 4 languages (English, සිංහල, தமிழ், हिन्दी), 4 colour themes, a live split-view Wish Creator Studio, 4 original looping music tracks, optional scheduled countdown unlocks, and shareable compressed...",
-      "readmeExcerpt": "An interactive, mobile-first animated greeting template with 6 occasion presets, 4 languages (English, සිංහල, தமிழ், हिन्दी), 4 colour themes, a live split-view Wish Creator Studio, 4 original looping music tracks, optional scheduled countdown unlocks, and shareable compressed...",
+      "description": "An interactive, mobile-first animated greeting template with 7 occasion presets, 4 languages (English, සිංහල, தமிழ், हिन्दी), 5 colour themes, a live split-view Wish Creator Studio, 5 original looping music tracks, optional scheduled countdown unlocks, and shareable compressed...",
+      "readmeExcerpt": "An interactive, mobile-first animated greeting template with 7 occasion presets, 4 languages (English, සිංහල, தமிழ், हिन्दी), 5 colour themes, a live split-view Wish Creator Studio, 5 original looping music tracks, optional scheduled countdown unlocks, and shareable compressed...",
       "highlights": [
         "Live Demo: https://blooming-wishes-template.naveenmarioperera04.workers.dev",
         "Open Wish Creator Studio Directly: https://blooming-wishes-template.naveenmarioperera04.workers.dev/?create=1",
@@ -1781,8 +1785,8 @@
         "🎄 Christmas — Festive bauble target + light-green layered Christmas tree with 27 blinking bulbs & gifts"
       ],
       "createdAt": "2026-12-11T09:26:41Z",
-      "pushedAt": "2026-12-21T11:41:27Z",
-      "latestCommitMessage": "fix(music): use persistent HTML5 audio with blob cache for iOS playback",
+      "pushedAt": "2026-12-31T17:38:08Z",
+      "latestCommitMessage": "feat(new-year): add evergreen New Year template, Champagne Gold theme & Midnight Chimes track",
       "dateLabel": "Dec 2026 — Present",
       "isOngoing": true,
       "featured": false,
@@ -1817,13 +1821,13 @@
       ],
       "stars": 0,
       "forks": 0,
-      "commitCount": 97,
+      "commitCount": 98,
       "primaryLanguage": "TypeScript",
       "languages": {
-        "TypeScript": 331915,
+        "TypeScript": 360391,
         "HTML": 51558,
-        "JavaScript": 19129,
-        "CSS": 13993
+        "JavaScript": 21674,
+        "CSS": 16417
       }
     },
     {
