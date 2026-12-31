@@ -28,14 +28,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
+          ref: main
           token: ${{ secrets.PORTFOLIO_PAT || secrets.GITHUB_TOKEN }}
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: '20'
+          node-version: '24'
 
       - name: Fetch GitHub repositories, READMEs, and languages
         env:
@@ -46,14 +47,27 @@ jobs:
 
       - name: Commit and push updated projects.json
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add projects.json
-          if git diff --staged --quiet; then
-            echo "No changes to projects.json"
-          else
+
+          cp projects.json /tmp/projects.next.json
+          commit_and_push() {
+            git fetch origin main
+            git checkout -B main origin/main
+            cp /tmp/projects.next.json projects.json
+            git add projects.json
+            if git diff --staged --quiet; then
+              echo "No changes to projects.json"
+              return 0
+            fi
             git commit -m "chore: auto-update projects.json from GitHub repos"
-            git pull --rebase --autostash origin main || true
-            git push
+            git push origin main
+          }
+
+          if ! commit_and_push; then
+            echo "Push raced with another commit; retrying cleanly on latest origin/main..."
+            commit_and_push
           fi
+          rm -f /tmp/projects.next.json
 
