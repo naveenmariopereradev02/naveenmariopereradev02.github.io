@@ -122,25 +122,40 @@
   ],
   "certifications": [
     {
-      "title": "Professional Certificate in Cyber Security & Networking",
-      "issuer": "IIT School of Computing",
-      "date": "2025",
-      "category": "Cyber Security & Networking",
-      "badge": "Verified Certificate"
+      "title": "Professional Certificate in Cyber Security",
+      "issuer": "Informatics Institute of Technology (PDU)",
+      "date": "2026",
+      "issueDate": "11-21-2026",
+      "result": "Distinction",
+      "credentialId": "10168",
+      "description": "Three-month CPD-certified programme in cyber security fundamentals and defensive security practices.",
+      "category": "Cyber Security",
+      "badge": "Distinction · Verified",
+      "file": "./certificates/cyber-security.jpg"
     },
     {
-      "title": "Certificate in Networking and System Administration",
-      "issuer": "IIT School of Computing",
-      "date": "2025",
-      "category": "System Administration",
-      "badge": "Verified Certificate"
+      "title": "Professional Certificate in Networking and System Administration",
+      "issuer": "Informatics Institute of Technology (PDU)",
+      "date": "2026",
+      "issueDate": "09-19-2026",
+      "result": "Merit Pass",
+      "credentialId": "10168",
+      "description": "Three-month CPD-certified programme in computer networking and system administration.",
+      "category": "Networking & System Administration",
+      "badge": "Merit Pass · Verified",
+      "file": "./certificates/networking-and-system-administration.jpg"
     },
     {
-      "title": "Certificate in Cyber Security Information",
-      "issuer": "Cyber Security Program",
-      "date": "2025",
-      "category": "Information Security",
-      "badge": "Verified Certificate"
+      "title": "Artificial Intelligence Foundations: Machine Learning",
+      "issuer": "LinkedIn Learning",
+      "date": "2026",
+      "issueDate": "Mar 25, 2026",
+      "duration": "1 hour 56 minutes",
+      "credentialId": "b3c7aedaf0573709b788e098b0806e68faf9fe3cb75d6e5754a3a6f4d",
+      "description": "Covers Machine Learning, Artificial Intelligence (AI), and Artificial Intelligence Foundations.",
+      "category": "AI & Machine Learning",
+      "badge": "Course Completion",
+      "file": "./certificates/ai-foundations-machine-learning.png"
     }
   ],
   "leadership": [

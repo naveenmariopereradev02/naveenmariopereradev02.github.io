@@ -3184,12 +3184,117 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 12px;
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      width: 100%;
+      text-align: left;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .cert-card:hover {
       transform: translateY(-4px);
       border-color: var(--accent);
+    }
+
+    .cert-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-color: var(--accent);
+    }
+
+    .cert-result-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.68rem;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(249, 115, 22, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(249, 115, 22, 0.32);
+    }
+
+    .cert-desc {
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .cert-modal-preview {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      background: rgba(0, 0, 0, 0.25);
+      margin: 14px 0;
+    }
+
+    .cert-modal-preview img {
+      width: 100%;
+      max-height: 44vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .cert-modal-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+
+    .cert-modal-meta-chip {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    html[data-theme="light"] .cert-modal-meta-chip {
+      background: rgba(15, 23, 42, 0.04);
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+
+    .cert-view-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+
+    .cert-view-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    .cert-view-btn:focus-visible {
+      outline: 2px solid var(--text-primary);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 960px) {
+      .certs-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .certs-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .cert-icon-box {
@@ -4789,11 +4894,37 @@
         <h2 class="section-watermark">Certifications</h2>
       </div>
       <p class="section-subtitle">
-        Professional credentials in Cyber Security, Networking, and System Administration.
+        Professional credentials in Cyber Security, Networking, System Administration, and AI / Machine Learning.
       </p>
 
       <div class="certs-grid" id="certsGrid"></div>
     </section>
+
+    <!-- Certificate Preview Modal -->
+    <div class="glass-modal-backdrop" id="certModalBackdrop" aria-hidden="true">
+      <div class="arch-modal" role="dialog" aria-modal="true" aria-labelledby="certModalTitle">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:10px;">
+          <div>
+            <span id="certModalIssuer" class="project-date-badge" style="color:var(--accent);">Issuer · 2026</span>
+            <h3 id="certModalTitle" style="font-size:1.2rem; font-weight:800; margin-top:4px;">Certificate Title</h3>
+          </div>
+          <button type="button" id="certModalCloseBtn" class="theme-toggle" aria-label="Close Certificate Preview" title="Close (ESC)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="cert-modal-preview">
+          <img id="certModalImg" src="" alt="" loading="lazy" />
+        </div>
+        <p id="certModalDesc" style="font-size:0.84rem; color:var(--text-secondary); line-height:1.6;"></p>
+        <div class="cert-modal-meta" id="certModalMeta"></div>
+        <div style="display:flex; justify-content:flex-end;">
+          <a id="certModalViewLink" href="#" target="_blank" rel="noopener noreferrer" class="cert-view-btn">
+            <span>View Certificate</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
 
     <!-- ========================================================================
          8. QUERIES / FAQ ACCORDION SECTION (Exact Match to Screenshot 4!)
@@ -5336,19 +5467,26 @@
         </div>
       `).join('');
 
-      // Certifications
+      // Certifications (Single source of truth: profile.json -> certifications)
       const certs = profile.certifications || [];
-      document.getElementById('certsGrid').innerHTML = certs.map((cert) => `
-        <div class="cert-card">
-          <div class="cert-icon-box">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+      document.getElementById('certsGrid').innerHTML = certs.map((cert, idx) => `
+        <button type="button" class="cert-card" onclick="openCertModal(${idx})" aria-label="Preview ${escapeHtml(cert.title)} certificate">
+          <div style="display:flex; align-items:center; justify-content:space-between; width:100%; gap:10px;">
+            <div class="cert-icon-box" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+            </div>
+            ${cert.result ? `<span class="cert-result-pill">${escapeHtml(cert.result)}</span>` : ''}
           </div>
           <div>
             <div style="font-size:0.72rem; font-family:var(--font-mono); color:var(--accent); font-weight:600;">${escapeHtml(cert.issuer)} · ${escapeHtml(cert.date)}</div>
             <div style="font-size:0.96rem; font-weight:700; margin:4px 0 6px;">${escapeHtml(cert.title)}</div>
+            ${cert.description ? `<div class="cert-desc">${escapeHtml(cert.description)}</div>` : ''}
           </div>
-          <div style="font-size:0.74rem; color:var(--green); font-weight:600;">✓ ${escapeHtml(cert.badge || 'Verified')}</div>
-        </div>
+          <div style="font-size:0.74rem; color:var(--green); font-weight:600; display:flex; align-items:center; justify-content:space-between; width:100%;">
+            <span>✓ ${escapeHtml(cert.badge || 'Verified')}</span>
+            <span style="color:var(--text-muted); font-size:0.7rem;">Preview ↗</span>
+          </div>
+        </button>
       `).join('');
 
       // Queries (FAQ Accordion — Smooth Animated Dropdown with Professional Vector Icons)
@@ -7660,6 +7798,60 @@
       setTimeout(dismissIntroLoader, remaining);
     }
 
+    function openCertModal(idx) {
+      const certs = (currentProfile && currentProfile.certifications) || [];
+      const cert = certs[idx];
+      const backdrop = document.getElementById('certModalBackdrop');
+      if (!cert || !backdrop) return;
+
+      document.getElementById('certModalIssuer').textContent = `${cert.issuer || ''} · ${cert.date || '2026'}`;
+      document.getElementById('certModalTitle').textContent = cert.title || '';
+      document.getElementById('certModalDesc').textContent = cert.description || '';
+
+      const imgEl = document.getElementById('certModalImg');
+      if (imgEl) {
+        imgEl.src = cert.file || '';
+        imgEl.alt = `${cert.title || 'Certificate'} — ${cert.issuer || ''}`;
+      }
+
+      const metaChips = [];
+      if (cert.result) metaChips.push(`Result: ${cert.result}`);
+      if (cert.issueDate) metaChips.push(`Issued: ${cert.issueDate}`);
+      if (cert.duration) metaChips.push(`Duration: ${cert.duration}`);
+      if (cert.credentialId) metaChips.push(`ID: ${cert.credentialId}`);
+      document.getElementById('certModalMeta').innerHTML = metaChips
+        .map((m) => `<span class="cert-modal-meta-chip">${escapeHtml(m)}</span>`)
+        .join('');
+
+      const viewLink = document.getElementById('certModalViewLink');
+      if (viewLink) {
+        viewLink.href = cert.file || '#';
+        viewLink.style.display = cert.file ? 'inline-flex' : 'none';
+      }
+
+      backdrop.classList.add('open');
+      backdrop.setAttribute('aria-hidden', 'false');
+      const closeBtn = document.getElementById('certModalCloseBtn');
+      if (closeBtn) closeBtn.focus();
+    }
+
+    function initCertModal() {
+      const backdrop = document.getElementById('certModalBackdrop');
+      const closeBtn = document.getElementById('certModalCloseBtn');
+      if (!backdrop) return;
+      const close = () => {
+        backdrop.classList.remove('open');
+        backdrop.setAttribute('aria-hidden', 'true');
+      };
+      if (closeBtn) closeBtn.addEventListener('click', close);
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) close();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && backdrop.classList.contains('open')) close();
+      });
+    }
+
     async function bootstrap() {
       initIntroLoader();
       initTheme();
@@ -7670,6 +7862,7 @@
       initEmailCopyToast();
       initSpotlightCards();
       initArchitectureModal();
+      initCertModal();
       initCommandPalette();
       initAiCliTerminal();
       initCvModal();
